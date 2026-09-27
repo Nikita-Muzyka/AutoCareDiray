@@ -35,7 +35,7 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
 
         public ObservableCollection<string> AttachedPhotos { get; set; } = new();
         public ObservableCollection<string> FuelTypes { get; set; } = new(new[] { "92", "95", "98", "100", "ДТ", "Газ", "Электричество" });
-        public ObservableCollection<string> CurrencyPicker { get; set; } = new(); // Список валют
+        public ObservableCollection<string> CurrencyPicker { get; } = new ObservableCollection<string>(CurrencyList.GetListMoneySign());
 
         #endregion
 
@@ -100,8 +100,6 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
         {
             if (_isInitialized) return;
 
-            // Загружаем список валют
-            CurrencyPicker = new ObservableCollection<string>(CurrencyList.GetListMoneySign());
             SelectedCurrencySign = _preferencesService.GetDefaultMoneySign() ?? "₽";
 
             if (query.TryGetValue("VehicleId", out var vehicleIdObj) && vehicleIdObj is int vehicleId)

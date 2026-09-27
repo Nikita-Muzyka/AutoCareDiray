@@ -266,6 +266,58 @@
         </Setter>
     </Style>
 
+    <ControlTemplate x:Key="MenuTileRadioTemplate">
+        <Border x:Name="RootBorder"
+            StrokeShape="RoundRectangle 12"
+            StrokeThickness="1"
+            HorizontalOptions="Fill"
+            VerticalOptions="Fill"
+            Padding="0">
+
+            <Label x:Name="ContentLabel"
+               Text="{TemplateBinding Content}"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"
+               FontSize="16"
+               FontAttributes="Bold"
+               Margin="0,15"/>
+
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CheckedStates">
+
+                        <!-- Состояние: ВЫБРАНО (Активная вкладка) -->
+                        <VisualState x:Name="Checked">
+                            <VisualState.Setters>
+                                <!-- 🔥 ЗАМЕНИЛИ PrimaryGold НА PrimaryGreen 🔥 -->
+                                <Setter TargetName="RootBorder" Property="Border.BackgroundColor" Value="{DynamicResource PrimaryGreen}" />
+                                <Setter TargetName="RootBorder" Property="Border.Stroke" Value="{DynamicResource PrimaryGreen}" />
+                                <Setter TargetName="ContentLabel" Property="Label.TextColor" Value="{DynamicResource PrimaryWhite}" />
+                            </VisualState.Setters>
+                        </VisualState>
+
+                        <!-- Состояние: НЕ ВЫБРАНО -->
+                        <VisualState x:Name="Unchecked">
+                            <VisualState.Setters>
+                                <Setter TargetName="RootBorder" Property="Border.BackgroundColor" Value="Transparent" />
+                                <Setter TargetName="RootBorder" Property="Border.Stroke" Value="#E0E0E0" />
+                                <Setter TargetName="ContentLabel" Property="Label.TextColor" Value="{DynamicResource TextPrimaryColor}" />
+                            </VisualState.Setters>
+                        </VisualState>
+
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </VisualStateManager.VisualStateGroups>
+        </Border>
+    </ControlTemplate>
+
+    <!-- Сам стиль, который применяется к RadioButton -->
+    <Style TargetType="RadioButton" x:Key="RadioButtonCustomMenuVehicle">
+        <Setter Property="ControlTemplate" Value="{StaticResource MenuTileRadioTemplate}" />
+        <!-- Минимальная высота, чтобы на плитки было удобно нажимать пальцем -->
+        <Setter Property="HeightRequest" Value="55" />
+    </Style>
+
 
     <!--Grid для карточки CollectionView, чтобы было отступы между карточками и от краев экрана-->
     <Style TargetType="Grid" x:Key="GridForCardList">
