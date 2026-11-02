@@ -1,25 +1,26 @@
 ﻿using AutoCareDiray.Service.Dialog;
 using AutoCareDiray.Service.Navigation;
+using AutoCareDiray.Service.PDF;
 using AutoCareDiray.Service.PhotoPicker;
 using AutoCareDiray.Shared.Data;
 using AutoCareDiray.Shared.Interface;
 using AutoCareDiray.Shared.Models.Validation;
-using AutoCareDiray.Service.PDF;
 using AutoCareDiray.Shared.Service.Data;
 using AutoCareDiray.Shared.Service.ValidationService;
+using AutoCareDiray.Shared.ViewModels.JournalEventViewModel;
 using AutoCareDiray.Shared.ViewModels.RepairViewModel;
 using AutoCareDiray.Shared.ViewModels.VehicleViewModel;
-using AutoCareDiray.Shared.ViewModels.JournalEventViewModel;
+using AutoCareDiray.View.JournalEventView;
 using AutoCareDiray.View.RepairView;
 using AutoCareDiray.View.VehicleView;
 using CommunityToolkit.Maui;
+using Microcharts.Maui;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection; // Добавьте эту строку
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.Platform;
 using QuestPDF.Infrastructure;
-using AutoCareDiray.View.JournalEventView;
 
 
 namespace AutoCareDiray
@@ -35,6 +36,7 @@ namespace AutoCareDiray
             builder
                 .UseMauiApp<App>()
                  .UseMauiCommunityToolkit()
+                 .UseMicrocharts()
                  .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -156,6 +158,9 @@ namespace AutoCareDiray
 
             builder.Services.AddTransient<JournalEventView>();
             builder.Services.AddTransient<JournalEventViewModel>();
+
+            builder.Services.AddTransient<GraphicsView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.GraphsViewModel.GraphsViewModel>();
 
             builder.Services.AddTransient<AutoCareDiray.View.RefillView.CreateRefillView>();
             builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.RefillViewModel.CreateRefillViewModel>();

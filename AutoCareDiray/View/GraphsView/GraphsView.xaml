@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoCareDiray.View.GraphsView.GraphsView"
+             xmlns:microcharts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+             Title="GraphsView">
+
+    <!-- ========================================== -->
+    <!-- ВКЛАДКА 4: ОТЧЕТЫ И СТАТИСТИКА             -->
+    <!-- ========================================== -->
+    <VerticalStackLayout Spacing="15" IsVisible="False">
+        <VerticalStackLayout.Triggers>
+            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding SelectedMode}" Value="Report">
+                <Setter Property="IsVisible" Value="True" />
+            </DataTrigger>
+        </VerticalStackLayout.Triggers>
+
+        <!-- 📊 БЛОК ГРАФИКА РАСХОДОВ -->
+        <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="📊 Аналитика расходов" Style="{DynamicResource LabelCustomMain}" FontAttributes="Bold"/>
+
+                <!-- Вывод самого графика из Microcharts -->
+                <microcharts:ChartView Chart="{Binding ExpensesChart}" HeightRequest="220" BackgroundColor="Transparent"/>
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- 📑 БЛОК ГЕНЕРАЦИИ PDF-ОТЧЕТА -->
+        <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
+            <VerticalStackLayout Spacing="15">
+                <Label Text="Период для PDF отчета" Style="{DynamicResource LabelInfoForEntry}"/>
+                <VerticalStackLayout RadioButtonGroup.GroupName="YearRepair" RadioButtonGroup.SelectedValue="{Binding SelectedYearReport}" Spacing="0">
+                    <RadioButton Content="За текущий год" Value="NowYear" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
+                    <RadioButton Content="За прошлый год" Value="PastYear" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
+                    <RadioButton Content="За всё время (с момента покупки)" Value="Full" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                </VerticalStackLayout>
+
+                <BoxView Style="{DynamicResource BoxViewCustom}" Margin="-15,5"/>
+
+                <Button Text="Сформировать новый отчет" Command="{Binding CreatePdfStatVehicleCommand}" Style="{DynamicResource ButtonCustomStandartMini}"/>
+                <Button Text="Открыть сохраненный отчет" Command="{Binding OpenPdfFileCommand}" Style="{DynamicResource ButtonCustomStandartMini}" BackgroundColor="{DynamicResource PrimarySecondary}"/>
+
+                <Label Text="💡 Совет: Для просмотра потребуется любое приложение для чтения PDF-файлов." 
+                   Style="{DynamicResource LabelInfoMini}" HorizontalTextAlignment="Center" Margin="0,5,0,0"/>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

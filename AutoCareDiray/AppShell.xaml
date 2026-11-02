@@ -6,6 +6,7 @@
     xmlns:vehicleView="clr-namespace:AutoCareDiray.View.VehicleView"
     xmlns:settings="clr-namespace:AutoCareDiray.View.SettingsView"
     xmlns:journalView="clr-namespace:AutoCareDiray.View.JournalEventView"
+    xmlns:graphs="clr-namespace:AutoCareDiray.View.GraphsView"
     Title="AutoCareDiray"
     Style="{StaticResource CustomTabBar}">
 
@@ -22,6 +23,12 @@
              Route="JournalEvent"
              Icon="journalevent_icon.png">
             <ShellContent ContentTemplate="{DataTemplate journalView:JournalEventView}"/>
+        </Tab>
+
+        <Tab Title="Графики"
+             Route="Graphs"
+             Icon="settings_icon.png">
+            <ShellContent ContentTemplate="{DataTemplate graphs:GraphsView}"/>
         </Tab>
 
         <Tab Title="Настройки"
