@@ -52,7 +52,7 @@ namespace AutoCareDiray
                     fonts.AddFont("Montserrat-Italic.ttf", "MontserratItalic");
                 });
 
-            QuestPDF.Settings.License = LicenseType.Community;
+            //QuestPDF.Settings.License = LicenseType.Community;
 
             #endregion
 
@@ -99,7 +99,9 @@ namespace AutoCareDiray
 
             #region Sqlite
 
-            var DbPath = Path.Combine(FileSystem.AppDataDirectory, "auto_care_diray.db");
+            var DbPath = Path.Combine(FileSystem.AppDataDirectory, "acd.db");
+
+
             builder.Services.AddDbContext<AppDBContex>(options =>
             {
                 options.UseSqlite($"Data Source={DbPath}");

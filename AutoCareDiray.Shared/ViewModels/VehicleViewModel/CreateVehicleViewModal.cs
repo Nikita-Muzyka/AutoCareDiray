@@ -201,7 +201,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                 return;
             }
 
-            var resultPhoto = await SavePhoto();
 
             var vehicle = new Vehicle
                 (NameVehicle,
@@ -209,6 +208,8 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                 StateNumber.ToUpper(), TransmissionType,
                 SelectedTypeVehicle, Mileage,
                 FuelTank, SelectedUnitDistance, SelectedUnitVolume);
+
+            var resultPhoto = await SavePhoto();
 
             vehicle.PhotoVehicle = resultPhoto;
 
@@ -268,10 +269,11 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                 var result = await _photoPicker.SavePhotoAsync(PathPhoto, _cts.Token);
                 if (result.Success)
                 {
+                    if (_vehicle != null)
+                    {
+                        if (File.Exists(_vehicle.PhotoVehicle)) await _photoPicker.DeletePhoto(_vehicle.PhotoVehicle);
+                    }
                     var resultPhoto = result as Result<string>;
-
-                    if (File.Exists(_vehicle.PhotoVehicle)) await _photoPicker.DeletePhoto(_vehicle.PhotoVehicle);
-
                     return resultPhoto.Data;
                 }
                 else

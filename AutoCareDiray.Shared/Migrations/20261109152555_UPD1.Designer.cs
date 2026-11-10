@@ -11,14 +11,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AutoCareDiray.Shared.Migrations
 {
     [DbContext(typeof(AppDBContex))]
-    [Migration("20260422174540_UpdateVehicleNotes#3")]
-    partial class UpdateVehicleNotes3
+    [Migration("20261109152555_UPD1")]
+    partial class UPD1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.13");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
             modelBuilder.Entity("AutoCareDiray.Shared.Models.Notes.VehicleNotes", b =>
                 {
@@ -45,7 +45,53 @@ namespace AutoCareDiray.Shared.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("VehicleId");
+
                     b.ToTable("VehicleNotes");
+                });
+
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.RefillModel.Refill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateRefill")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FuelType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GasStationName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsFullTank")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Mileage")
+                        .HasColumnType("REAL");
+
+                    b.PrimitiveCollection<string>("Photos")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("VolumeLiters")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("Refills");
                 });
 
             modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.Repair", b =>
@@ -57,11 +103,11 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Property<string>("CommentMechanic")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("Cost")
-                        .HasColumnType("INTEGER");
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int>("CurrentMileage")
-                        .HasColumnType("INTEGER");
+                    b.Property<double>("CurrentMileage")
+                        .HasColumnType("REAL");
 
                     b.Property<DateTime>("DateRepair")
                         .HasColumnType("TEXT");
@@ -72,13 +118,13 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Property<string>("Job")
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("Photos")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RepairTypeId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ServiceName")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("SpareParts")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("VehicleId")
@@ -99,9 +145,8 @@ namespace AutoCareDiray.Shared.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Category")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("IntervalMileage")
                         .HasColumnType("INTEGER");
@@ -115,8 +160,11 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Property<bool>("IsServiced")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("LastServiceMileage")
-                        .HasColumnType("INTEGER");
+                    b.Property<DateTime>("LastServiceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("LastServiceMileage")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("TitleRepair")
                         .IsRequired()
@@ -136,31 +184,76 @@ namespace AutoCareDiray.Shared.Migrations
                     b.ToTable("RepairTypes");
                 });
 
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.SparePart", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ArticleNumberPart")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CostPart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CurrentCurrencySing")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayCost")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NamePart")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RepairId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("RepairId");
+
+                    b.ToTable("SparePart");
+                });
+
             modelBuilder.Entity("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Mileage")
-                        .HasColumnType("INTEGER");
+                    b.Property<double>("FuelTank")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Mileage")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("NameVehicle")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("NeedsService")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("PdfFile")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PhotoVehicle")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("StateNumber")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TransmissionType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UnitDistance")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UnitVolume")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -169,13 +262,12 @@ namespace AutoCareDiray.Shared.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("VinCode")
-                        .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<double>("VolumeLiters")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("WarningRepair")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("YearCreate")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("YearPurchase")
@@ -184,6 +276,26 @@ namespace AutoCareDiray.Shared.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vehicles");
+                });
+
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.Notes.VehicleNotes", b =>
+                {
+                    b.HasOne("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.RefillModel.Refill", b =>
+                {
+                    b.HasOne("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", "Vehicle")
+                        .WithMany("Refills")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.Repair", b =>
@@ -216,6 +328,19 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.SparePart", b =>
+                {
+                    b.HasOne("AutoCareDiray.Shared.Models.RepairModel.Repair", null)
+                        .WithMany("SpareParts")
+                        .HasForeignKey("RepairId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.Repair", b =>
+                {
+                    b.Navigation("SpareParts");
+                });
+
             modelBuilder.Entity("AutoCareDiray.Shared.Models.RepairModel.RepairType", b =>
                 {
                     b.Navigation("Repairs");
@@ -223,6 +348,10 @@ namespace AutoCareDiray.Shared.Migrations
 
             modelBuilder.Entity("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", b =>
                 {
+                    b.Navigation("Notes");
+
+                    b.Navigation("Refills");
+
                     b.Navigation("RepairTypes");
 
                     b.Navigation("Repairs");
