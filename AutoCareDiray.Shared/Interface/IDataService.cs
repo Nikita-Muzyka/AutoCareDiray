@@ -1,4 +1,5 @@
-﻿using AutoCareDiray.Shared.Models.Notes;
+﻿using AutoCareDiray.Shared.Models.ExpenseModel;
+using AutoCareDiray.Shared.Models.Notes;
 using AutoCareDiray.Shared.Models.RefillModel;
 using AutoCareDiray.Shared.Models.RepairModel;
 using AutoCareDiray.Shared.Models.VehicleModel;
@@ -66,6 +67,12 @@ namespace AutoCareDiray.Shared.Interface
         Task<Result> CreateRefillAsync(Refill refill, CancellationToken token); // Создание данные о заправке
         Task<Result> DeleteRefillAsync(int refillId, CancellationToken token); // Создание данные о заправке
 
+        //RegularExpense
+        Task<Result> GetListRegularExpensesAsync(int vehicleId, CancellationToken token);
+        Task<Result> GetRegularExpenseAsync(int expenseId, CancellationToken token);
+        Task<Result> CreateRegularExpenseAsync(RegularExpense expense, CancellationToken token);
+        Task<Result> UpdateRegularExpenseAsync(RegularExpense expense, CancellationToken token);
+        Task<Result> DeleteRegularExpenseAsync(int expenseId, CancellationToken token);
 
         void InitializeDatabase(); // инициализация БД при запуске Приложения
     }

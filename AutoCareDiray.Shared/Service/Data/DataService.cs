@@ -1,12 +1,13 @@
 ﻿using AutoCareDiray.Shared.Data;
 using AutoCareDiray.Shared.Interface;
-using AutoCareDiray.Shared.Models.RepairModel;
-using AutoCareDiray.Shared.Models.VehicleModel;
-using Microsoft.EntityFrameworkCore;
-using System.Diagnostics;
-using AutoCareDiray.Shared.Service.ResultService;
+using AutoCareDiray.Shared.Models.ExpenseModel;
 using AutoCareDiray.Shared.Models.Notes;
 using AutoCareDiray.Shared.Models.RefillModel;
+using AutoCareDiray.Shared.Models.RepairModel;
+using AutoCareDiray.Shared.Models.VehicleModel;
+using AutoCareDiray.Shared.Service.ResultService;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 
 
 namespace AutoCareDiray.Shared.Service.Data
@@ -27,10 +28,12 @@ namespace AutoCareDiray.Shared.Service.Data
             {
                 token.ThrowIfCancellationRequested();
                 var vehicle = await _dbContex.Vehicles
-                    .AsNoTracking()
-                    .Include(c => c.Repairs).ThenInclude(d => d.RepairType)
-                    .Include(c => c.Refills)
-                    .FirstOrDefaultAsync(v => v.Id == vehicleId, token);
+                  .AsNoTracking()
+                  .Include(c => c.Repairs).ThenInclude(d => d.RepairType)
+                  .Include(c => c.Refills)
+                  .Include(c => c.RegularExpenses)
+
+                  .FirstOrDefaultAsync(v => v.Id == vehicleId, token);
                 if (vehicle != null) return Result<Vehicle>.SuccessCreate(vehicle);
                 else return Result.ErrorCreate("Машина не найдена");
             }
@@ -712,6 +715,117 @@ namespace AutoCareDiray.Shared.Service.Data
             }
         } // Создание данные о заправке
 
+
+        //RegularExpenses
+
+        public async Task<Result> GetListRegularExpensesAsync(int vehicleId, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var expenses = await _dbContex.RegularExpenses
+                    .AsNoTracking()
+                    .Where(e => e.VehicleId == vehicleId)
+                    .OrderByDescending(e => e.DateExpense) // Сортируем от новых к старым
+                    .ToListAsync(token);
+
+                if (expenses.Count > 0) return Result<List<RegularExpense>>.SuccessCreate(expenses);
+                else return Result.ErrorCreate("Список дополнительных расходов пуст");
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка при получении расходов: {ex.Message}");
+            }
+        }
+        public async Task<Result> GetRegularExpenseAsync(int expenseId, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var expenseDb = await _dbContex.RegularExpenses
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(e => e.Id == expenseId, token);
+
+                if (expenseDb != null) return Result<RegularExpense>.SuccessCreate(expenseDb);
+                else return Result.ErrorCreate("Запись не найдена");
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка при получении записи: {ex.Message}");
+            }
+        }
+        public async Task<Result> CreateRegularExpenseAsync(RegularExpense expense, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await _dbContex.RegularExpenses.AddAsync(expense, token);
+                await _dbContex.SaveChangesAsync(token);
+                return Result.SuccessCreate();
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка при сохранении расхода: {ex.Message}");
+            }
+        }
+        public async Task<Result> UpdateRegularExpenseAsync(RegularExpense expense, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var expenseDb = await _dbContex.RegularExpenses.FindAsync(expense.Id, token);
+
+                if (expenseDb == null) return Result.ErrorCreate("Запись не найдена");
+
+                _dbContex.Entry(expenseDb).CurrentValues.SetValues(expense);
+                await _dbContex.SaveChangesAsync(token);
+                return Result.SuccessCreate();
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка при обновлении расхода: {ex.Message}");
+            }
+        }
+        public async Task<Result> DeleteRegularExpenseAsync(int expenseId, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var respon = await _dbContex.RegularExpenses.FindAsync(expenseId);
+
+                if (respon != null)
+                {
+                    _dbContex.RegularExpenses.Remove(respon);
+                    await _dbContex.SaveChangesAsync(token);
+                    return Result.SuccessCreate();
+                }
+                else return Result.ErrorCreate("Запись не найдена");
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка при удалении расхода: {ex.Message}");
+            }
+        }
         public void InitializeDatabase()
         {
             _dbContex.Database.Migrate();

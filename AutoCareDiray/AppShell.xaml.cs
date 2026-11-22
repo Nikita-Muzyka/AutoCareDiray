@@ -3,6 +3,8 @@ using AutoCareDiray.View;
 using AutoCareDiray.View.VehicleView;
 using AutoCareDiray.View.RepairView;
 using AutoCareDiray.View.RefillView;
+using AutoCareDiray.View.ExpenseView;
+using AutoCareDiray.Shared.Models.ExpenseModel;
 
 namespace AutoCareDiray
 {
@@ -17,6 +19,7 @@ namespace AutoCareDiray
             Routing.RegisterRoute("CreateRepairView", typeof(CreateRepairView));
             Routing.RegisterRoute("CardRepairView", typeof(CardRepairView));
             Routing.RegisterRoute("CardRefillView", typeof(CardRefillView));
+            Routing.RegisterRoute("CreateExpenseView", typeof(CreateExpenseView));
         }
     }
 }

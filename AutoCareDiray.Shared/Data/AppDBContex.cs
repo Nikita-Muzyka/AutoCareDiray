@@ -1,7 +1,8 @@
-﻿using AutoCareDiray.Shared.Models.Notes;
+﻿using AutoCareDiray.Shared.Models.ExpenseModel;
+using AutoCareDiray.Shared.Models.Notes;
+using AutoCareDiray.Shared.Models.RefillModel;
 using AutoCareDiray.Shared.Models.RepairModel;
 using AutoCareDiray.Shared.Models.VehicleModel;
-using AutoCareDiray.Shared.Models.RefillModel;
 using Microsoft.EntityFrameworkCore;
 using System;
 
@@ -22,6 +23,7 @@ namespace AutoCareDiray.Shared.Data
         public DbSet<RepairType> RepairTypes { get; set; }
         public DbSet<VehicleNotes> VehicleNotes { get; set; }
         public DbSet<Refill> Refills { get; set; }
+        public DbSet<RegularExpense> RegularExpenses { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

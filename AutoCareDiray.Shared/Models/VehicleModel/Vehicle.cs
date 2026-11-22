@@ -1,12 +1,13 @@
-﻿using AutoCareDiray.Shared.Models.RepairModel;
+﻿using AutoCareDiray.Shared.Models.ExpenseModel;
 using AutoCareDiray.Shared.Models.Notes;
 using AutoCareDiray.Shared.Models.RefillModel;
+using AutoCareDiray.Shared.Models.RepairModel;
+using AutoCareDiray.Shared.Models.SettignsModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
-using AutoCareDiray.Shared.Models.SettignsModel;
 
 
 
@@ -43,6 +44,7 @@ namespace AutoCareDiray.Shared.Models.VehicleModel
         public List<VehicleNotes> Notes { get; set; } = new();
         public List<Refill> Refills { get; set; } = new();
         public List<RepairType> RepairTypes { get; set; } = new();
+        public List<RegularExpense> RegularExpenses { get; set; } = new();
 
 
         private string photoVehicle;

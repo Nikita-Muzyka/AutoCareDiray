@@ -1,7 +1,9 @@
 ﻿using AutoCareDiray.Shared.Extensions.EventTypeEx;
+using AutoCareDiray.Shared.Extensions.ExpenseCategoryEx;
 using AutoCareDiray.Shared.Extensions.RepairEx;
 using AutoCareDiray.Shared.Extensions.StringEx;
 using AutoCareDiray.Shared.Interface;
+using AutoCareDiray.Shared.Models.ExpenseModel;
 using AutoCareDiray.Shared.Models.Journal;
 using AutoCareDiray.Shared.Models.RepairModel;
 using AutoCareDiray.Shared.Models.VehicleModel;
@@ -12,324 +14,515 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using static System.Collections.Specialized.BitVector32;
 
 namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
 {
     public partial class JournalEventViewModel : BaseViewModel
     {
-        #region основные классы
+        #region Сервисы, константы и приватные поля
+
+        private const string AllExpenseCategoriesText = "Все категории";
 
         private CancellationTokenSource _cts;
-        private CancellationTokenSource _searchcts;
+        private CancellationTokenSource _searchCts;
         private readonly IMainThreadService _mainThreadService;
 
+        // Полный кэш всех событий выбранного автомобиля (для быстрого локального поиска и фильтрации)
+        private List<TimelineEvent> _journalDB = new();
+
+        // Отдельные списки категорий для каждого типа событий
+        private readonly List<string> _repairCategories = new();
+        private readonly List<string> _expenseCategories = new();
+
         #endregion
 
-        #region основные классы для работы UI
+        #region Коллекции для UI
 
-        public ObservableCollection<Vehicle> Vehicles { get; set; }
-        private List<TimelineEvent> _journalDB;
-        public ObservableCollection<TimelineEvent> JournalEvents { get; set; } = new ObservableCollection<TimelineEvent>();
-        public ObservableCollection<string> RepairCategories { get; set; } = new ObservableCollection<string>();
-        public ObservableCollection<string> EventTypes { get; set; } = new ObservableCollection<string>();
+        public ObservableCollection<Vehicle> Vehicles { get; set; } = new();
+        public ObservableCollection<TimelineEvent> JournalEvents { get; set; } = new();
+        public ObservableCollection<string> EventTypes { get; set; } = new();
 
-        [ObservableProperty]
-        private Vehicle selectedVehicle;
+        // Единая коллекция для правого Picker'а (подставляются категории Ремонта или Расходов)
+        public ObservableCollection<string> CurrentCategories { get; set; } = new();
 
-        [ObservableProperty]
-        private bool isEnableButtonCreate;
-        [ObservableProperty]
-        private bool isCategoryFilterVisible = false;
-        [ObservableProperty]
-        private bool isEventTypeFilterVisible = false;
-        [ObservableProperty]
-        private bool isSearchFilterVisible = false;
-
-
-        [ObservableProperty]
-        private string selectedEventType;
-        [ObservableProperty]
-        private string selectedCategory;
-        [ObservableProperty]
-        private string searchText;
         #endregion
 
-        public JournalEventViewModel(IDialogService dialog, IDataService data, INavigationService navigate,IMainThreadService mainThread) : base(dialog,data,navigate)
+        #region Observable-свойства (состояние фильтров и UI)
+
+        [ObservableProperty] private Vehicle selectedVehicle;
+        [ObservableProperty] private bool isEnableButtonCreate;
+        [ObservableProperty] private bool isCategoryFilterVisible = false;
+        [ObservableProperty] private bool isEventTypeFilterVisible = false;
+        [ObservableProperty] private bool isSearchFilterVisible = false;
+
+        [ObservableProperty] private string selectedEventType;
+        [ObservableProperty] private string selectedCategory;
+        [ObservableProperty] private string searchText;
+
+        #endregion
+
+        public JournalEventViewModel(
+            IDialogService dialog,
+            IDataService data,
+            INavigationService navigate,
+            IMainThreadService mainThread)
+            : base(dialog, data, navigate)
         {
             _cts = new CancellationTokenSource();
             _mainThreadService = mainThread;
         }
 
+        #region Обработчики изменений фильтров (Source Generator)
+
         async partial void OnSelectedVehicleChanged(Vehicle value)
         {
-            if(value != null)
+            if (value != null)
             {
                 IsEnableButtonCreate = true;
-                await InitilizeJournal();
-
                 IsEventTypeFilterVisible = true;
                 IsSearchFilterVisible = true;
+
+                await InitilizeJournal();
             }
-            else IsEnableButtonCreate = false;
+            else
+            {
+                IsEnableButtonCreate = false;
+                IsEventTypeFilterVisible = false;
+                IsCategoryFilterVisible = false;
+                IsSearchFilterVisible = false;
+                _journalDB.Clear();
+                JournalEvents.Clear();
+            }
         }
+
         partial void OnSearchTextChanged(string value)
         {
-            if (string.IsNullOrWhiteSpace(SearchText)) SearchJournal();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                SearchJournal();
+            }
         }
+
         partial void OnSelectedCategoryChanged(string value)
         {
             if (!IsCategoryFilterVisible && value == null) return;
             SearchJournal();
         }
+
         partial void OnSelectedEventTypeChanged(string value)
         {
-            if (value == EventType.Repair.GetTypeName()) IsCategoryFilterVisible = true;
-            else IsCategoryFilterVisible = false;
+            // Подбираем нужный список категорий под выбранный тип события
+            if (value == EventType.Repair.GetTypeName())
+            {
+                SetCurrentCategories(_repairCategories);
+                IsCategoryFilterVisible = true;
+            }
+            else if (value == EventType.Expense.GetTypeName())
+            {
+                SetCurrentCategories(_expenseCategories);
+                IsCategoryFilterVisible = true;
+            }
+            else
+            {
+                // Для "Все события" и "Заправка" фильтр категорий скрываем
+                IsCategoryFilterVisible = false;
+                SelectedCategory = null;
+            }
+
             SearchJournal();
         }
 
-        private async Task InitilizeJournal()
-        {
-            var result = await _dataService.GetFullVehicleAsync(SelectedVehicle.Id, _cts.Token);
-            if (result.Success)
-            {
-                var resultVehicle = result as Result<Vehicle>;
-                _journalDB = new List<TimelineEvent>();
-                var vehicle = resultVehicle.Data;
-                if (vehicle.Repairs == null || vehicle.Repairs.Count == 0) { }
-                else
-                {
-                    foreach (var repair in resultVehicle.Data.Repairs)
-                    {
-                        _journalDB.Add(new TimelineEvent
-                        {
-                            RecordId = repair.Id,
-                            Type = EventType.Repair,
-                            RepairCategory = repair.RepairType.Category,
-                            Date = repair.DateRepair,
-                            Title = repair.RepairType.TitleRepair,
-                            Cost = repair.Cost,
-                            Mileage = repair.CurrentMileage + " " + vehicle.UnitDistance,
-                            IconSource = repair.RepairType.Category.GetIconCategory(),
-                        }); 
-                    }
-                }
+        #endregion
 
-                if (resultVehicle.Data.Refills == null || resultVehicle.Data.Refills.Count == 0) { }
-                else
-                {
-                    foreach (var refill in resultVehicle.Data.Refills)
-                    {
-                        _journalDB.Add(new TimelineEvent
-                        {
-                            RecordId = refill.Id,
-                            Type = EventType.Refill,
-                            Date = refill.DateRefill,
-                            Title = refill.Title,
-                            Cost = refill.Cost,
-                            Subtitle = refill.VolumeLiters + " " + vehicle.UnitVolume,
-                            Mileage = refill.Mileage + " " + vehicle.UnitDistance,
-                            IconSource = "refill_icon.png"
-                        });
-                    }
-                }
+        #region Инициализация и загрузка журнала
 
-                JournalEvents = new ObservableCollection<TimelineEvent>(_journalDB.OrderByDescending(e => e.Date));
-                OnPropertyChanged(nameof(JournalEvents));
-            }
-        }
-
+        /// <summary>
+        /// Загружает список автомобилей и один раз заполняет справочники фильтров.
+        /// Вызывается при открытии страницы.
+        /// </summary>
         [RelayCommand]
         public async Task Initilize()
         {
-           var result = await _dataService.GetListVehicleNameAsync(_cts.Token);
-            if (result.Success)
-            {
-                var resultVehicles = result as Result<List<Vehicle>>;
-                Vehicles = new ObservableCollection<Vehicle>(resultVehicles.Data);
-                OnPropertyChanged(nameof(Vehicles));
+            SetSearchJournal();
 
-                SetSearchJournal();
+            var result = await _dataService.GetListVehicleNameAsync(_cts.Token);
+            if (result is Result<List<Vehicle>> resultVehicles && resultVehicles.Success && resultVehicles.Data != null)
+            {
+                int? previousVehicleId = SelectedVehicle?.Id;
+
+                Vehicles.Clear();
+                foreach (var vehicle in resultVehicles.Data)
+                {
+                    Vehicles.Add(vehicle);
+                }
+
+                // Если машина уже была выбрана ранее — обновляем её журнал (например, после возврата со страницы создания)
+                if (previousVehicleId.HasValue)
+                {
+                    var current = Vehicles.FirstOrDefault(v => v.Id == previousVehicleId.Value);
+                    if (current != null)
+                    {
+                        SelectedVehicle = current;
+                        await InitilizeJournal();
+                    }
+                }
             }
         }
 
+        /// <summary>
+        /// Загружает полные данные выбранного авто и собирает единую ленту из 3 типов:
+        /// Ремонты (Repair), Заправки (Refill) и Прочие расходы (RegularExpense).
+        /// </summary>
+        private async Task InitilizeJournal()
+        {
+            if (SelectedVehicle == null) return;
+
+            var result = await _dataService.GetFullVehicleAsync(SelectedVehicle.Id, _cts.Token);
+            if (result is not Result<Vehicle> resultVehicle || !resultVehicle.Success || resultVehicle.Data == null)
+                return;
+
+            var vehicle = resultVehicle.Data;
+            var events = new List<TimelineEvent>();
+
+            // --- 1. РЕМОНТЫ ---
+            if (vehicle.Repairs != null)
+            {
+                foreach (var repair in vehicle.Repairs)
+                {
+                    events.Add(new TimelineEvent
+                    {
+                        RecordId = repair.Id,
+                        Type = EventType.Repair,
+                        RepairCategory = repair.RepairType?.Category ?? RepairCategory.AllCategory,
+                        Date = repair.DateRepair,
+                        Title = repair.RepairType?.TitleRepair ?? "Ремонт",
+                        Subtitle = repair.RepairType?.Category.GetDisplay(),
+                        Mileage = $"{repair.CurrentMileage:N0} {vehicle.UnitDistance}",
+                        Cost = repair.Cost,
+                        ExpirationDate = null,
+                        IconSource = repair.RepairType != null
+                            ? repair.RepairType.Category.GetIconCategory()
+                            : "refill_icon.png"
+                    });
+                }
+            }
+
+            // --- 2. ЗАПРАВКИ ---
+            if (vehicle.Refills != null)
+            {
+                foreach (var refill in vehicle.Refills)
+                {
+                    // Если указан тип топлива — красиво объединяем его с литражом ("45 л • АИ-95")
+                    string refillSubtitle = !string.IsNullOrWhiteSpace(refill.FuelType)
+                        ? $"{refill.VolumeLiters} {vehicle.UnitVolume} • {refill.FuelType}"
+                        : $"{refill.VolumeLiters} {vehicle.UnitVolume}";
+
+                    events.Add(new TimelineEvent
+                    {
+                        RecordId = refill.Id,
+                        Type = EventType.Refill,
+                        Date = refill.DateRefill,
+                        Title = refill.Title,
+                        Subtitle = refillSubtitle,
+                        Mileage = $"{refill.Mileage:N0} {vehicle.UnitDistance}",
+                        Cost = refill.Cost,
+                        ExpirationDate = null,
+                        IconSource = "refill_icon.png"
+                    });
+                }
+            }
+
+            // --- 3. ПРОЧИЕ РАСХОДЫ (ОСАГО, НАЛОГИ, ШТРАФЫ И Т.Д.) ---
+            if (vehicle.RegularExpenses != null)
+            {
+                foreach (var expense in vehicle.RegularExpenses)
+                {
+                    events.Add(new TimelineEvent
+                    {
+                        RecordId = expense.Id,
+                        Type = EventType.Expense,
+                        ExpenseCategory = expense.Category,
+                        Date = expense.DateExpense,
+                        Title = expense.Title,
+                        Subtitle = expense.Category.GetExpenseCategoryName(),
+                        Mileage = null, // У расходов нет пробега — строка в карточке скроется без пустого места
+                        Cost = expense.Cost,
+                        ExpirationDate = expense.ExpirationDate, // Отобразится в карточке, только если задана дата
+                        IconSource = "refill_icon.png" // TODO: замени на иконку расходов (например, expense_icon.png)
+                    });
+                }
+            }
+
+            _journalDB = events;
+
+            // Применяем сортировку и активные фильтры (если пользователь уже что-то выбрал)
+            SearchJournal();
+        }
+
+        #endregion
+
+        #region Навигация и действия с карточками
+
+        /// <summary>
+        /// Открывает меню выбора типа новой записи (Заправка / Ремонт / Прочий расход).
+        /// </summary>
         [RelayCommand]
         public async Task ShowMenuAdd()
         {
-            var result = await _dialogService.ShowDisplayAddMenu();
+            if (SelectedVehicle == null) return;
 
-            var property = new Dictionary<string, object>
-                    {
-                        { "VehicleId", SelectedVehicle.Id }
-                    };
+            var result = await _dialogService.ShowDisplayAddMenu();
+            if (string.IsNullOrWhiteSpace(result)) return;
+
+            var parameters = new Dictionary<string, object>
+            {
+                { "VehicleId", SelectedVehicle.Id }
+            };
+
             switch (result)
             {
-
                 case "⛽ Заправку":
-                    await _navigationService.GoNavigation("CreateRefillView",property);
+                    await _navigationService.GoNavigation("CreateRefillView", parameters);
                     break;
 
                 case "🛠 Ремонт":
-                    await _navigationService.GoNavigation("CreateRepairView",property);
+                    await _navigationService.GoNavigation("CreateRepairView", parameters);
                     break;
 
                 case "🧾 Прочий расход":
-                    // Переходим на страницу расхода (мойка, страховка)
+                    await _navigationService.GoNavigation("CreateExpenseView", parameters);
                     break;
             }
-        }  // Выводит менб создания собятия для журнала
+        }
 
+        /// <summary>
+        /// Кебаб-меню карточки события: редактирование или удаление.
+        /// </summary>
         [RelayCommand]
         public async Task ShowEventOptions(TimelineEvent selectedTimeLine)
         {
             if (selectedTimeLine == null) return;
-            var respon = await _dialogService.ShowDisplayAction();
-            if (respon == "Отмена") return;
-            if (respon == "Редактировать")
-            {
-                if(selectedTimeLine.Type == EventType.Repair)
-                {
-                    await _navigationService.GoNavigation("CreateRepairView", new Dictionary<string, object>
-                    {
-                        { "RepairId", selectedTimeLine.RecordId }
-                    });
-                }
-                else if(selectedTimeLine.Type == EventType.Refill)
-                {
-                    await _navigationService.GoNavigation("CreateRefillView", new Dictionary<string, object>
-                    {
-                        { "RefillId", selectedTimeLine.RecordId }
-                    });
-                }
-            }
-            else if (respon == "Удалить")
-            {
-                if (selectedTimeLine.Type == EventType.Repair)
-                {
-                    var result = await _dataService.DeleteRepairAsync(selectedTimeLine.RecordId, _cts.Token);
-                    if (result.Success)
-                    {
-                        JournalEvents.Remove(selectedTimeLine);
-                    }
-                }
-                else if (selectedTimeLine.Type == EventType.Refill)
-                {
-                    var result = await _dataService.DeleteRefillAsync(selectedTimeLine.RecordId, _cts.Token);
-                    if (result.Success)
-                    {
-                        JournalEvents.Remove(selectedTimeLine);
-                    }
-                }
-            }
-        } //Кебабб меню вывод после нажатия
 
+            var action = await _dialogService.ShowDisplayAction();
+            if (action == "Отмена" || string.IsNullOrWhiteSpace(action)) return;
+
+            if (action == "Редактировать")\
+
+            {
+                switch (selectedTimeLine.Type)
+                {
+                    case EventType.Repair:
+                        await _navigationService.GoNavigation("CreateRepairView", new Dictionary<string, object>
+                        {
+                            { "RepairId", selectedTimeLine.RecordId }
+                        });
+                        break;
+
+                    case EventType.Refill:
+                        await _navigationService.GoNavigation("CreateRefillView", new Dictionary<string, object>                  
+                        {
+                            { "RefillId", selectedTimeLine.RecordId }
+                        });
+                        break;
+
+                    case EventType.Expense:
+                        await _navigationService.GoNavigation("CreateExpenseView", new Dictionary<string, object>
+                        {
+                            { "ExpenseId", selectedTimeLine.RecordId }
+                        });
+                        break;
+                }
+            }
+            else if (action == "Удалить")
+            {
+                Result deleteResult = selectedTimeLine.Type switch
+                {
+                    EventType.Repair => await _dataService.DeleteRepairAsync(selectedTimeLine.RecordId, _cts.Token),
+                    EventType.Refill => await _dataService.DeleteRefillAsync(selectedTimeLine.RecordId, _cts.Token),
+                    EventType.Expense => await _dataService.DeleteRegularExpenseAsync(selectedTimeLine.RecordId, _cts.Token),
+                    _ => Result.ErrorCreate("Неизвестный тип события")
+                };
+
+                if (deleteResult.Success)
+                {
+                    // Удаляем из обоих списков, чтобы запись не вернулась при следующем поиске
+                    _journalDB.Remove(selectedTimeLine);
+                    JournalEvents.Remove(selectedTimeLine);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Открывает подробную карточку события при нажатии на элемент списка.
+        /// </summary>
         [RelayCommand]
         public async Task EventTapped(TimelineEvent selectedTimeLine)
         {
             if (selectedTimeLine == null) return;
-            
-                if (selectedTimeLine.Type == EventType.Repair)
-                {
+
+            switch (selectedTimeLine.Type)
+            {
+                case EventType.Repair:
                     await _navigationService.GoNavigation("CardRepairView", new Dictionary<string, object>
                     {
                         { "RepairId", selectedTimeLine.RecordId }
                     });
-                }
-                else if (selectedTimeLine.Type == EventType.Refill)
-                {
-                await _navigationService.GoNavigation("CardRefillView", new Dictionary<string, object>
+                    break;
+
+                case EventType.Refill:
+                    await _navigationService.GoNavigation("CardRefillView", new Dictionary<string, object>
                     {
                         { "RefillId", selectedTimeLine.RecordId }
                     });
+                    break;
+
+                case EventType.Expense:
+                    await _navigationService.GoNavigation("CardExpenseView", new Dictionary<string, object>
+                    {
+                        { "ExpenseId", selectedTimeLine.RecordId }
+                    });
+                    break;
             }
-            
-            
-        } //Кебабб меню вывод после нажатия
+        }
 
-        [RelayCommand]
-        public async void ShowRepairOptions(Repair selectedRepair)
-        {
-            if (selectedRepair == null) return;
-            var respon = await _dialogService.ShowDisplayAction();
-            if (respon == "Отмена") return;
-            if (respon == "Редактировать") ;
-            else if (respon == "Удалить") ;
-        } //Кебабб меню вывод после нажатия
-
+        /// <summary>
+        /// Отменяет активные асинхронные операции при закрытии страницы.
+        /// </summary>
         [RelayCommand]
         public void CancelToken()
         {
             _cts.Cancel();
             _cts.Dispose();
             _cts = new CancellationTokenSource();
-        } //отмена токена при закртие страницы
 
+            _searchCts?.Cancel();
+            _searchCts?.Dispose();
+            _searchCts = null;
+        }
 
+        #endregion
+
+        #region Поиск и фильтрация
+
+        /// <summary>
+        /// Один раз заполняет списки типов событий и категорий (защита от дублирования при OnAppearing).
+        /// </summary>
         public void SetSearchJournal()
         {
+            if (EventTypes.Any()) return;
 
-            foreach (EventType eventType in Enum.GetValues(typeof(EventType)))
+            foreach (EventType eventType in Enum.GetValues<EventType>())
             {
-                string categoryText = eventType.GetTypeName();
-                EventTypes.Add(categoryText);
+                EventTypes.Add(eventType.GetTypeName());
             }
 
-            foreach (RepairCategory category in Enum.GetValues(typeof(RepairCategory)))
+            foreach (RepairCategory category in Enum.GetValues<RepairCategory>())
             {
-                string categoryText = category.GetDisplay();
-                RepairCategories.Add(categoryText);
+                _repairCategories.Add(category.GetDisplay());
+            }
+
+            // Для расходов добавляем пункт сброса фильтра в начало списка
+            _expenseCategories.Add(AllExpenseCategoriesText);
+            foreach (ExpenseCategory category in Enum.GetValues<ExpenseCategory>())
+            {
+                _expenseCategories.Add(category.GetExpenseCategoryName());
             }
         }
+
+        /// <summary>
+        /// Переключает элементы в Picker категорий без пересоздания коллекции.
+        /// </summary>
+        private void SetCurrentCategories(List<string> source)
+        {
+            SelectedCategory = null;
+            CurrentCategories.Clear();
+            foreach (var item in source)
+            {
+                CurrentCategories.Add(item);
+            }
+        }
+
+        /// <summary>
+        /// Фильтрует события по тексту, типу и категории в фоновом потоке и безопасно обновляет UI.
+        /// </summary>
         public void SearchJournal()
         {
-            // 1. Фоновая работа (Task.Run ВОЗВРАЩАЕМ!)
+            // Отменяем предыдущий поиск, если пользователь быстро меняет фильтры
+            _searchCts?.Cancel();
+            _searchCts?.Dispose();
+            _searchCts = new CancellationTokenSource();
+            var token = _searchCts.Token;
+
+            // Делаем снимок списка, чтобы фоновый поток не конфликтовал с удалением/обновлением
+            var snapshot = _journalDB.ToList();
+            string query = SearchText;
+            string eventTypeFilter = SelectedEventType;
+            string categoryFilter = SelectedCategory;
+            bool isCategoryActive = IsCategoryFilterVisible;
+
             Task.Run(() =>
             {
+                if (token.IsCancellationRequested) return;
 
-                if (_journalDB == null) return;
+                IEnumerable<TimelineEvent> filtered = snapshot;
 
-                var listFiltered = _journalDB.AsEnumerable();
-
-                if (!string.IsNullOrWhiteSpace(SearchText))
+                // 1. Поиск по заголовку и подзаголовку (можно искать и "ОСАГО", и "АИ-95", и "Масло")
+                if (!string.IsNullOrWhiteSpace(query))
                 {
-                    listFiltered = listFiltered.Where(c => c.Title != null && c.Title.ToLower().Contains(SearchText.ToLower()));
+                    filtered = filtered.Where(c =>
+                        (c.Title != null && c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
+                        (c.Subtitle != null && c.Subtitle.Contains(query, StringComparison.OrdinalIgnoreCase)));
                 }
 
-                if (SelectedEventType != EventType.AllEvent.GetTypeName() && SelectedEventType != null)
+                // 2. Фильтр по типу события (Ремонт / Заправка / Прочий расход)
+                if (!string.IsNullOrWhiteSpace(eventTypeFilter) && eventTypeFilter != EventType.AllEvent.GetTypeName())
                 {
-                    EventType type = SelectedEventType.GetEventType();
-                    listFiltered = listFiltered.Where(c => c.Type == type);
+                    EventType targetType = eventTypeFilter.GetEventType();
+                    filtered = filtered.Where(c => c.Type == targetType);
                 }
 
-                if (SelectedCategory != RepairCategory.AllCategory.GetDisplay() && SelectedCategory != null && IsCategoryFilterVisible)
+                // 3. Фильтр по категории (отдельно для Ремонта и для Прочих расходов)
+                if (isCategoryActive && !string.IsNullOrWhiteSpace(categoryFilter))
                 {
-                    RepairCategory typeCategory = SelectedCategory.GetCategory();
-                    listFiltered = listFiltered.Where(c => c.RepairCategory == typeCategory);
-                }
-
-                var finalList = listFiltered.OrderByDescending(e => e.Date).ToList();
-
-                // 2. Обновление UI (СТРОГО СИНХРОННО, БЕЗ ASYNC/AWAIT!)
-                _mainThreadService.RunUIThread(() =>
-                {
-                    // Просто очищаем и заполняем текущую коллекцию.
-                    // Никаких new ObservableCollection, чтобы UI не сбрасывался!
-                    JournalEvents.Clear();
-
-                    // Если список не пустой - заполняем его
-                    if (finalList.Any())
+                    if (eventTypeFilter == EventType.Repair.GetTypeName() &&
+                        categoryFilter != RepairCategory.AllCategory.GetDisplay())
                     {
-                        foreach (var item in finalList)
+                        RepairCategory targetRepairCat = categoryFilter.GetCategory();
+                        filtered = filtered.Where(c => c.RepairCategory == targetRepairCat);
+                    }
+                    else if (eventTypeFilter == EventType.Expense.GetTypeName() &&
+                             categoryFilter != AllExpenseCategoriesText)
+                    {
+                        var matchedExpenseCat = Enum.GetValues<ExpenseCategory>()
+                            .Cast<ExpenseCategory?>()
+                            .FirstOrDefault(e => e!.Value.GetExpenseCategoryName() == categoryFilter);
+
+                        if (matchedExpenseCat.HasValue)
                         {
-                            JournalEvents.Add(item);
+                            filtered = filtered.Where(c => c.ExpenseCategory == matchedExpenseCat.Value);
                         }
                     }
+                }
+
+                var finalList = filtered.OrderByDescending(e => e.Date).ToList();
+                if (token.IsCancellationRequested) return;
+
+                // Обновление UI строго на главном потоке
+                _mainThreadService.RunUIThread(() =>
+                {
+                    if (token.IsCancellationRequested) return;
+
+                    JournalEvents.Clear();
+                    foreach (var item in finalList)
+                    {
+                        JournalEvents.Add(item);
+                    }
                 });
-            });
+            }, token);
         }
 
+        #endregion
     }
 }

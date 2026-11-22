@@ -4,12 +4,14 @@ using AutoCareDiray.Service.PDF;
 using AutoCareDiray.Service.PhotoPicker;
 using AutoCareDiray.Shared.Data;
 using AutoCareDiray.Shared.Interface;
+using AutoCareDiray.Shared.Models.ExpenseModel;
 using AutoCareDiray.Shared.Models.Validation;
 using AutoCareDiray.Shared.Service.Data;
 using AutoCareDiray.Shared.Service.ValidationService;
 using AutoCareDiray.Shared.ViewModels.JournalEventViewModel;
 using AutoCareDiray.Shared.ViewModels.RepairViewModel;
 using AutoCareDiray.Shared.ViewModels.VehicleViewModel;
+using AutoCareDiray.View.ExpenseView;
 using AutoCareDiray.View.JournalEventView;
 using AutoCareDiray.View.RepairView;
 using AutoCareDiray.View.VehicleView;
@@ -171,6 +173,9 @@ namespace AutoCareDiray
 
             builder.Services.AddTransient<AutoCareDiray.View.SettingsView.SettingsView>();
             builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.SettingsViewModel.SettingsViewModel>();
+
+            builder.Services.AddTransient<CreateExpenseView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.ExpenseViewModel.CreateExpenseViewModel>();
 
 
             builder.Services.AddTransient<CreateRepairView>();

@@ -17,6 +17,41 @@ namespace AutoCareDiray.Shared.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.ExpenseModel.RegularExpense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateExpense")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ExpirationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("RegularExpenses");
+                });
+
             modelBuilder.Entity("AutoCareDiray.Shared.Models.Notes.VehicleNotes", b =>
                 {
                     b.Property<int>("Id")
@@ -275,6 +310,17 @@ namespace AutoCareDiray.Shared.Migrations
                     b.ToTable("Vehicles");
                 });
 
+            modelBuilder.Entity("AutoCareDiray.Shared.Models.ExpenseModel.RegularExpense", b =>
+                {
+                    b.HasOne("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", "Vehicle")
+                        .WithMany("RegularExpenses")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("AutoCareDiray.Shared.Models.Notes.VehicleNotes", b =>
                 {
                     b.HasOne("AutoCareDiray.Shared.Models.VehicleModel.Vehicle", null)
@@ -348,6 +394,8 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Navigation("Notes");
 
                     b.Navigation("Refills");
+
+                    b.Navigation("RegularExpenses");
 
                     b.Navigation("RepairTypes");
 

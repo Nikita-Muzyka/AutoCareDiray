@@ -132,6 +132,9 @@
 	  <MauiXaml Update="View\RefillView\CreateRefillView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="View\RegulaExpenseView\CreateExpenseView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="View\RepairView\CardRepairView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
@@ -153,6 +156,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="View\RegulaExpenseView\CreateExpenseView.xaml.cs">
+	    <DependentUpon>CreateExpenseView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="View\VehicleView\CreateVehicleView.xaml.cs">
 	    <DependentUpon>CreateVehicleView.xaml</DependentUpon>
 	  </Compile>

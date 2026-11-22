@@ -10,6 +10,7 @@ namespace AutoCareDiray.Shared.Models.Journal
     {
         Repair,
         Refill,
+        Expense,
         AllEvent
     }
 }

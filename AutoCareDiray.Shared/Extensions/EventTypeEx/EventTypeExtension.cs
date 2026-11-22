@@ -17,6 +17,7 @@ namespace AutoCareDiray.Shared.Extensions.EventTypeEx
             {
                 EventType.Repair => "Ремонт",
                 EventType.Refill => "Заправка",
+                EventType.Expense => "Другие затраты",
                 EventType.AllEvent => "Все события",
                 _ => "Все категории",
             };

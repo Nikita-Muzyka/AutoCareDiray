@@ -67,7 +67,6 @@ class DialogService : IDialogService
             null,
             "⛽ Заправку",
             "🛠 Ремонт",
-            "🧾 Сарховка,счета и тд",
             "🧾 Прочий расход");
 
         return action;
