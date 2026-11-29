@@ -308,7 +308,7 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             var action = await _dialogService.ShowDisplayAction();
             if (action == "Отмена" || string.IsNullOrWhiteSpace(action)) return;
 
-            if (action == "Редактировать")\
+            if (action == "Редактировать")
 
             {
                 switch (selectedTimeLine.Type)
@@ -379,10 +379,10 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                     break;
 
                 case EventType.Expense:
-                    await _navigationService.GoNavigation("CardExpenseView", new Dictionary<string, object>
-                    {
-                        { "ExpenseId", selectedTimeLine.RecordId }
-                    });
+                    //await _navigationService.GoNavigation("CardExpenseView", new Dictionary<string, object>
+                    //{
+                    //    { "ExpenseId", selectedTimeLine.RecordId }
+                    //});
                     break;
             }
         }
