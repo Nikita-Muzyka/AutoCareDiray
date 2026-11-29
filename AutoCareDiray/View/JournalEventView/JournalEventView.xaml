@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.View.JournalEventView.JournalEventView"
              xmlns:models="clr-namespace:AutoCareDiray.Shared.Models.Journal;assembly=AutoCareDiray.Shared"
-             xmlns:vm="clr-namespace:AutoCareDiray.Shared.ViewModels.JournalEventViewModel;assembly=AutoCareDiray.Shared">
+             xmlns:vm="clr-namespace:AutoCareDiray.Shared.ViewModels.JournalEventViewModel;assembly=AutoCareDiray.Shared"
+             Style="{DynamicResource CustomPage}">
 
     <Shell.TitleView>
         <HorizontalStackLayout VerticalOptions="Center">
@@ -39,7 +40,7 @@
             <!-- Фильтры: Тип события + Категория (для Ремонта и Прочих расходов) -->
             <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding IsEventTypeFilterVisible}">
 
-                <!-- Если фильтр категорий скрыт — растягиваем выбор типа на обе колонки, чтобы не было пустоты справа -->
+                <!-- Если фильтр категорий скрыт — растягиваем выбор типа на обе колонки -->
                 <Border Grid.Column="0" Grid.ColumnSpan="1" Style="{DynamicResource BorderPickerJournal}">
                     <Border.Triggers>
                         <DataTrigger TargetType="Border" Binding="{Binding IsCategoryFilterVisible}" Value="False">
@@ -56,7 +57,7 @@
                             SelectedItem="{Binding SelectedEventType}"/>
                 </Border>
 
-                <!-- Динамические категории: для Ремонта показывает RepairCategories, для Расходов — ExpenseCategories -->
+                <!-- Динамические категории -->
                 <Border Grid.Column="1"
                         IsVisible="{Binding IsCategoryFilterVisible}"
                         Style="{DynamicResource BorderPickerJournal}">
@@ -75,6 +76,7 @@
         <!-- ==================================================== -->
         <CollectionView ItemsSource="{Binding JournalEvents}"
                         SelectionMode="None"
+                        BackgroundColor="Transparent"
                         Margin="0,8,0,0"
                         ItemsUpdatingScrollMode="KeepScrollOffset"
                         Grid.Row="1">
@@ -107,27 +109,23 @@
                                        WidthRequest="40"
                                        VerticalOptions="Center"/>
 
-                                <!-- Центральная часть: отображаются только заполненные поля (без пустых строк) -->
+                                <!-- Центральная часть -->
                                 <VerticalStackLayout Grid.Column="1" Padding="12,6,6,6" Spacing="3" VerticalOptions="Center">
 
-                                    <!-- 1. Заголовок (есть у всех: Название ремонта / Заправка / ОСАГО, Штраф и т.д.) -->
                                     <Label Text="{Binding Title}"
                                            Style="{DynamicResource LabelCustomMain}"
                                            LineBreakMode="TailTruncation"/>
 
-                                    <!-- 2. Подзаголовок (Ремонт: категория; Заправка: литры и топливо; Расход: категория) -->
                                     <Label Text="{Binding Subtitle}"
                                            IsVisible="{Binding HasSubtitle}"
                                            Style="{DynamicResource LabelSecondaryCustom}"
                                            FontSize="13"/>
 
-                                    <!-- 3. Пробег (только для Ремонта и Заправки; у Расходов скрыт и не занимает место) -->
                                     <Label Text="{Binding Mileage}"
                                            IsVisible="{Binding HasMileage}"
                                            Style="{DynamicResource LabelSecondaryCustom}"
                                            FontSize="13"/>
 
-                                    <!-- 4. Срок действия (только если указан ExpirationDate, например у ОСАГО/КАСКО) -->
                                     <Label Text="{Binding ExpirationText}"
                                            IsVisible="{Binding HasExpirationDate}"
                                            FontSize="12"
@@ -140,14 +138,13 @@
                                         </Label.Triggers>
                                     </Label>
 
-                                    <!-- 5. Дата события -->
                                     <Label Text="{Binding Date, StringFormat='{}{0:dd.MM.yyyy}'}"
                                            TextColor="Gray"
                                            FontSize="11"/>
 
                                 </VerticalStackLayout>
 
-                                <!-- Правая часть: сумма и кнопка меню -->
+                                <!-- Правая часть -->
                                 <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="10">
 
                                     <Label Text="{Binding FormattedCost}" Style="{StaticResource LabelCostNegative}"/>
@@ -165,9 +162,9 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
-            <!-- Прозрачный отступ снизу под плавающую кнопку "+" (убран белый прямоугольник) -->
+            <!-- Прозрачный отступ снизу вместо BoxView (не рисует чёрную полосу на Android) -->
             <CollectionView.Footer>
-                <BoxView HeightRequest="90" Color="Transparent" />
+                <Grid HeightRequest="90" BackgroundColor="Transparent" />
             </CollectionView.Footer>
 
         </CollectionView>
@@ -175,7 +172,11 @@
         <!-- ==================================================== -->
         <!-- БЛОК 3: ПЛАВАЮЩАЯ КНОПКА ДОБАВЛЕНИЯ ЗАПИСИ           -->
         <!-- ==================================================== -->
-        <Grid Grid.Row="1" Style="{StaticResource GridForButtonCreate}">
+        <Grid Grid.Row="1"
+              Style="{StaticResource GridForButtonCreate}"
+              BackgroundColor="Transparent"
+              InputTransparent="True"
+              CascadeInputTransparent="False">
             <Button Command="{Binding ShowMenuAddCommand}"
                     Style="{DynamicResource ButtonCreate}"
                     IsEnabled="{Binding IsEnableButtonCreate}"/>

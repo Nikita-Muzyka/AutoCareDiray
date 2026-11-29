@@ -314,6 +314,33 @@ namespace AutoCareDiray.Shared.Service.Data
                 return Result.ErrorCreate($"Произошла ошибка при обновлении PDF: {ex.Message}");
             }
         } // обновление PDF
+        public async Task<Result> GetVehicleForReportAsync(int vehicleId, CancellationToken token)
+        {
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var vehicle = await _dbContex.Vehicles
+                    .AsNoTracking()
+                    .AsSplitQuery()
+                    .Include(v => v.RepairTypes)
+                    .Include(v => v.Repairs).ThenInclude(r => r.RepairType)
+                    .Include(v => v.Repairs).ThenInclude(r => r.SpareParts)
+                    .Include(v => v.Refills)
+                    .Include(v => v.RegularExpenses)
+                    .FirstOrDefaultAsync(v => v.Id == vehicleId, token);
+
+                if (vehicle != null) return Result<Vehicle>.SuccessCreate(vehicle);
+                return Result.ErrorCreate("Машина не найдена");
+            }
+            catch (OperationCanceledException)
+            {
+                return Result.ErrorCreate("Операция была отменена");
+            }
+            catch (Exception ex)
+            {
+                return Result.ErrorCreate($"Ошибка загрузки данных для отчёта: {ex.Message}");
+            }
+        }
 
         //Repair
 

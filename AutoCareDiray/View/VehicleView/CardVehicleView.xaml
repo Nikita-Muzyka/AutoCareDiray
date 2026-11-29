@@ -13,10 +13,10 @@
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="15,20,15,40">
+
             <!-- ========================================== -->
             <!-- ВКЛАДКА 1: ИНФОРМАЦИЯ ОБ АВТО              -->
             <!-- ========================================== -->
-            <!-- По умолчанию скрыта. Появляется, если SelectedMode == 'Info' -->
             <Border Style="{DynamicResource BorderForEntryCard}" Padding="15,5" IsVisible="False">
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding SelectedMode}" Value="Info">
@@ -25,7 +25,6 @@
                 </Border.Triggers>
 
                 <VerticalStackLayout Spacing="0">
-                    <!-- Твой код (Пробег, Дата, VIN, Коробка, Кузов, Бак) -->
                     <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
                         <Label Grid.Column="0" Text="🏁" FontSize="18" VerticalOptions="Center"/>
                         <Label Grid.Column="1" Text="Пробег" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
@@ -70,24 +69,24 @@
             </Border>
 
             <!-- ========================================== -->
-            <!-- 2. МЕНЮ НАВИГАЦИИ (КРАСИВЫЕ ПЛИТКИ 2x2)    -->
+            <!-- МЕНЮ НАВИГАЦИИ (ПЛИТКИ 2x2)                -->
             <!-- ========================================== -->
-            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto" 
-      RowSpacing="10" ColumnSpacing="10" Margin="0,15,0,20"
-      RadioButtonGroup.GroupName="Mode" 
-      RadioButtonGroup.SelectedValue="{Binding SelectedMode, Mode=TwoWay}">
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto"
+                  RowSpacing="10" ColumnSpacing="10" Margin="0,15,0,20"
+                  RadioButtonGroup.GroupName="Mode"
+                  RadioButtonGroup.SelectedValue="{Binding SelectedMode, Mode=TwoWay}">
 
-                <RadioButton Grid.Row="0" Grid.Column="0" Content="🚗 Инфо" Value="Info" 
-                 Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
+                <RadioButton Grid.Row="0" Grid.Column="0" Content="🚗 Инфо" Value="Info"
+                             Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
 
-                <RadioButton Grid.Row="0" Grid.Column="1" Content="🔧 ТО и ИИ" Value="Diagnostics" 
-                 Style="{DynamicResource RadioButtonCustomMenuVehicle}" />
+                <RadioButton Grid.Row="0" Grid.Column="1" Content="🔧 ТО и ИИ" Value="Diagnostics"
+                             Style="{DynamicResource RadioButtonCustomMenuVehicle}" />
 
-                <RadioButton Grid.Row="1" Grid.Column="0" Content="📝 Заметки" Value="Notes" 
-                 Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
+                <RadioButton Grid.Row="1" Grid.Column="0" Content="📝 Заметки" Value="Notes"
+                             Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
 
-                <RadioButton Grid.Row="1" Grid.Column="1" Content="📑 Отчеты" Value="Report" 
-                 Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
+                <RadioButton Grid.Row="1" Grid.Column="1" Content="📑 Отчеты" Value="Report"
+                             Style="{DynamicResource RadioButtonCustomMenuVehicle}"/>
             </Grid>
 
             <!-- ========================================== -->
@@ -100,7 +99,7 @@
                     </DataTrigger>
                 </VerticalStackLayout.Triggers>
 
-                <!-- ЧАСТЬ 1: НАПОМИНАНИЯ (Текущие поломки) -->
+                <!-- Напоминания (просроченные ТО) -->
                 <CollectionView ItemsSource="{Binding WarningRepairType}" SelectionMode="None">
                     <CollectionView.EmptyView>
                         <VerticalStackLayout HorizontalOptions="Center" Margin="0,20">
@@ -116,12 +115,9 @@
                                     <Label Grid.Column="0" Text="🚨" FontSize="26" VerticalOptions="Center" Margin="0,0,15,0"/>
 
                                     <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                        <!-- Добавили Repair. перед свойствами -->
                                         <Label Text="{Binding Repair.TitleRepair}" Style="{DynamicResource LabelCustomMain}" FontSize="16" FontAttributes="Bold"/>
                                         <Label Text="{Binding Repair.LastServiceMileage, StringFormat='Заменено на: {0:N0} км'}" Style="{DynamicResource LabelSecondaryCustom}"/>
                                         <Label Text="{Binding Repair.LastServiceDate, StringFormat='Дата: {0:dd.MM.yyyy}'}" Style="{DynamicResource LabelSecondaryCustom}"/>
-
-                                        <!-- 🔥 НАША НОВАЯ СТРОКА: ВЫВОД ПРОСРОЧКИ КРАСНЫМ ЦВЕТОМ 🔥 -->
                                         <Label Text="{Binding OverdueText}" TextColor="#E57373" FontSize="13" FontAttributes="Bold" Margin="0,5,0,0"/>
                                     </VerticalStackLayout>
                                 </Grid>
@@ -130,7 +126,7 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
 
-                <!-- ЧАСТЬ 2: БЛОК ИСКУССТВЕННОГО ИНТЕЛЛЕКТА -->
+                <!-- Блок ИИ-прогноза -->
                 <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
                     <VerticalStackLayout Spacing="10">
 
@@ -139,19 +135,16 @@
                             <Label Text="ИИ-Прогноз износа" Style="{DynamicResource LabelCustomMain}" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"/>
                         </HorizontalStackLayout>
 
-                        <Label Text="Нейросеть анализирует историю ваших ремонтов и рассчитывает, когда деталь потребует замены." 
-                   Style="{DynamicResource LabelSecondaryCustom}" FontSize="13" Margin="0,0,0,10"/>
+                        <Label Text="Нейросеть анализирует историю ваших ремонтов и рассчитывает, когда деталь потребует замены."
+                               Style="{DynamicResource LabelSecondaryCustom}" FontSize="13" Margin="0,0,0,10"/>
 
-                        <!-- Кнопка запуска ИИ -->
                         <Button Text="Рассчитать прогноз" Command="{Binding UpdatePredictionCommand}" Style="{DynamicResource ButtonCustomStandartMini}"/>
 
-                        <Label Text="💡 Пометка: в данный момент работа не стабильна ( будет дорабатыватся )" 
+                        <Label Text="💡 Пометка: в данный момент работа не стабильна (будет дорабатываться)"
                                Style="{DynamicResource LabelError}" HorizontalTextAlignment="Center" Margin="0,5,0,0"/>
 
-                        <!-- Индикатор загрузки (Крутится, когда IsBusy = true) -->
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{DynamicResource PrimaryGreen}" Margin="0,10"/>
 
-                        <!-- Результат вычислений (Вывод текста) -->
                         <Border BackgroundColor="#F8F9FA" Stroke="#E0E0E0" StrokeThickness="1" Padding="15" Margin="0,10,0,0">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="8" />
@@ -163,7 +156,6 @@
 
                     </VerticalStackLayout>
                 </Border>
-
             </VerticalStackLayout>
 
             <!-- ========================================== -->
@@ -176,7 +168,6 @@
                     </DataTrigger>
                 </VerticalStackLayout.Triggers>
 
-                <!-- Твой код создания и списка заметок -->
                 <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="📝 Новая заметка" Style="{DynamicResource LabelCustomMain}"/>
@@ -197,7 +188,7 @@
                                 <Grid RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="*, Auto">
                                     <Label Grid.Row="0" Grid.Column="0" Text="{Binding Title}" Style="{DynamicResource LabelCustomMain}" FontSize="16" FontAttributes="Bold"/>
                                     <ImageButton Grid.Row="0" Grid.Column="1" Style="{DynamicResource ImageKebab}" Source="dots_image.png" WidthRequest="20" HeightRequest="20" HorizontalOptions="End"
-                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vmVehicle:CardVehicleViewModel}}, Path=ShowNotesOptionsCommand}" CommandParameter="{Binding .}"/>
+                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vmVehicle:CardVehicleViewModel}}, Path=ShowNotesOptionsCommand}" CommandParameter="{Binding .}"/>
                                     <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Content}" Style="{DynamicResource LabelCustomMain}" Margin="0,10"/>
                                     <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding DateCreated, StringFormat='Обновлено: {0:dd.MM.yyyy HH:mm}'}" Style="{DynamicResource LabelInfoMini}" HorizontalOptions="End"/>
                                 </Grid>
@@ -208,7 +199,7 @@
             </VerticalStackLayout>
 
             <!-- ========================================== -->
-            <!-- ВКЛАДКА 4: ОТЧЕТЫ (PDF)                    -->
+            <!-- ВКЛАДКА 4: КОНСТРУКТОР ОТЧЕТОВ (PDF)       -->
             <!-- ========================================== -->
             <VerticalStackLayout Spacing="15" IsVisible="False">
                 <VerticalStackLayout.Triggers>
@@ -217,25 +208,109 @@
                     </DataTrigger>
                 </VerticalStackLayout.Triggers>
 
-                <!-- Твой код создания отчетов -->
                 <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                    <VerticalStackLayout Spacing="15">
-                        <Label Text="Период отчета" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <VerticalStackLayout RadioButtonGroup.GroupName="YearRepair" RadioButtonGroup.SelectedValue="{Binding SelectedYearReport}" Spacing="0">
-                            <RadioButton Content="За текущий год" Value="NowYear" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
-                            <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
-                            <RadioButton Content="За прошлый год" Value="PastYear" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
-                            <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
-                            <RadioButton Content="За всё время (с момента покупки)" Value="Full" ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="📄 Конструктор PDF-отчёта"
+                               Style="{DynamicResource LabelCustomMain}"
+                               FontSize="17"
+                               FontAttributes="Bold"/>
+
+                        <!-- Выбор периода -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Период отчёта" Style="{DynamicResource LabelInfoForEntry}"/>
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Picker Grid.Column="0"
+                                        ItemsSource="{Binding ReportPeriods}"
+                                        SelectedItem="{Binding SelectedReportPeriod}"
+                                        Title="Выберите период..."
+                                        Style="{DynamicResource PickerStandart}"/>
+                                <Label Grid.Column="1" Text="▼" Style="{DynamicResource LabelArrowDown}"/>
+                            </Grid>
                         </VerticalStackLayout>
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="-15,5"/>
+                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="0,4"/>
 
-                        <Button Text="Сформировать новый отчет" Command="{Binding CreatePdfStatVehicleCommand}" Style="{DynamicResource ButtonCustomStandartMini}"/>
-                        <Button Text="Открыть сохраненный отчет" Command="{Binding OpenPdfFileCommand}" Style="{DynamicResource ButtonCustomStandartMini}" BackgroundColor="{DynamicResource PrimarySecondary}"/>
+                        <!-- Выбор разделов отчёта -->
+                        <Label Text="Что включить в отчёт:" Style="{DynamicResource LabelInfoForEntry}"/>
 
-                        <Label Text="💡 Совет: Для просмотра потребуется любое приложение для чтения PDF-файлов." 
-                   Style="{DynamicResource LabelInfoMini}" HorizontalTextAlignment="Center" Margin="0,5,0,0"/>
+                        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="4" ColumnSpacing="8">
+
+                            <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeVehicleInfo}" Color="#1E293B"/>
+                                <Label Text="Паспорт авто" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeSummary}" Color="#1E293B"/>
+                                <Label Text="Итоги и 1 км" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeRepairs}" Color="#DC2626"/>
+                                <Label Text="Ремонты и ТО" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeRefills}" Color="#D99B26"/>
+                                <Label Text="Заправки" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeExpenses}" Color="#2563EB"/>
+                                <Label Text="Прочие расходы" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeWarnings}" Color="#E57373"/>
+                                <Label Text="Просрочки ТО" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding PdfIncludeNotes}" Color="#64748B"/>
+                                <Label Text="Личные заметки по авто" Style="{DynamicResource LabelCustomMain}" FontSize="13" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
+                        </Grid>
+
+                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="0,4"/>
+
+                        <!-- Индикатор генерации -->
+                        <ActivityIndicator IsRunning="{Binding IsPdfBusy}"
+                                           IsVisible="{Binding IsPdfBusy}"
+                                           Color="{DynamicResource PrimaryGreen}"/>
+
+                        <!-- Кнопка создания отчёта (блокируется на время генерации) -->
+                        <Button Text="Сформировать новый PDF"
+                                Command="{Binding CreatePdfStatVehicleCommand}"
+                                Style="{DynamicResource ButtonCustomStandartMini}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsPdfBusy}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                    <Setter Property="Text" Value="Формирование..."/>
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <!-- Кнопки работы с сохранённым файлом -->
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding HasSavedPdf}">
+                            <Button Grid.Column="0"
+                                    Text="Открыть PDF"
+                                    Command="{Binding OpenPdfFileCommand}"
+                                    Style="{DynamicResource ButtonCustomStandartMini}"
+                                    BackgroundColor="{DynamicResource PrimarySecondary}"/>
+
+                            <Button Grid.Column="1"
+                                    Text="Поделиться"
+                                    Command="{Binding SharePdfFileCommand}"
+                                    Style="{DynamicResource ButtonCustomStandartMini}"/>
+                        </Grid>
+
+                        <Label Text="💡 Удобно отправлять покупателю при продаже авто, сохранять историю или отправлять на печать."
+                               Style="{DynamicResource LabelInfoMini}"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,4,0,0"/>
+
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

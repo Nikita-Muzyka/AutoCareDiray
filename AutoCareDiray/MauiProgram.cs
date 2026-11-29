@@ -22,7 +22,6 @@ using Microsoft.Extensions.DependencyInjection; // Добавьте эту ст�
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.Platform;
-using QuestPDF.Infrastructure;
 
 
 namespace AutoCareDiray
@@ -54,7 +53,7 @@ namespace AutoCareDiray
                     fonts.AddFont("Montserrat-Italic.ttf", "MontserratItalic");
                 });
 
-            //QuestPDF.Settings.License = LicenseType.Community;
+          
 
             #endregion
 

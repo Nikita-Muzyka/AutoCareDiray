@@ -27,6 +27,7 @@ namespace AutoCareDiray.Shared.Interface
         Task<Result> UpdateVehicleAsync(Vehicle vehicle, CancellationToken token); // обновить авто
         Task<Result> UpdateVehicleMileageAsync(int vehicleId,double Mileage, CancellationToken token); // обновление пробега
         Task<Result> UpdateVehiclePdfAsync(int vehicleId, string pdfFile, CancellationToken token); // обновление PDF
+        Task<Result> GetVehicleForReportAsync(int vehicleId, CancellationToken token);
 
 
         //Repair

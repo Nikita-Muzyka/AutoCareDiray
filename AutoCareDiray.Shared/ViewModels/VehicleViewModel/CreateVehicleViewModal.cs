@@ -39,8 +39,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         public ObservableCollection<string> UnitVolumes { get; set; } = new();
 
         [ObservableProperty]
-        private bool isYearPurchaseError = false;
-        [ObservableProperty]
         private bool isMileageError = false;
         [ObservableProperty]
         private bool isTypeVehicleError = false;
@@ -85,7 +83,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [ObservableProperty]
         private DateTime dateNow = DateTime.Today;
         [ObservableProperty]
-        private DateTime yearPurchaseSelected = new DateTime(1970, 1, 1);
+        private DateTime yearPurchaseSelected = DateTime.Today;
 
         private bool _newPhoto;
 
@@ -295,10 +293,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         {
             IsMileageError = _vehicleValidation.ValidationMileage(value);
         }
-        partial void OnYearPurchaseSelectedChanged(DateTime value)
-        {
-           IsYearPurchaseError = _vehicleValidation.ValidationDate(YearPurchaseSelected);
-        }
         partial void OnSelectedTypeVehicleChanged(string value)
         {
            IsTypeVehicleError = _vehicleValidation.ValidationTypeVehicle(value);
@@ -338,7 +332,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         private void ValidationAll()
         {
             IsMileageError = _vehicleValidation.ValidationMileage(Mileage);
-            IsYearPurchaseError =  _vehicleValidation.ValidationDate(YearPurchaseSelected);
             IsTypeVehicleError = _vehicleValidation.ValidationTypeVehicle(SelectedTypeVehicle);
             IsNameVehicleError = _vehicleValidation.ValidationNameVehicle(NameVehicle);
             IsFuelTankError = _vehicleValidation.ValidationFuelTank(FuelTank);

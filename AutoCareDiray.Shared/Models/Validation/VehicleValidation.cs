@@ -28,22 +28,7 @@ namespace AutoCareDiray.Shared.Models.Validation
                 ErrorAdd(propertyMileage, "Нельзя вводить орицательные числа и 0");
                 return true;
             }
-        }
-        public bool ValidationDate(DateTime yearPurchase)
-        {
-            ErrorRemove(propertyYearPurchase);
-            if (yearPurchase > new DateTime(1970,1,1))
-            {
-                OnErrorsChanges(propertyYearPurchase);
-                return false;
-            }
-            else
-            {
-                ErrorAdd(propertyYearPurchase, "Дата покупки обязательна");
-                return true;
-            }
-
-        }
+        } 
         public bool ValidationTypeVehicle(string typeVehicle)
         {
             ErrorRemove(propertyTypeVehicle);

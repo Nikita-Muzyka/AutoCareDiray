@@ -1,20 +1,31 @@
 ﻿using AutoCareDiray.Shared.Interface;
 using AutoCareDiray.Shared.Models.Notes;
+using AutoCareDiray.Shared.Models.pdfReport;
 using AutoCareDiray.Shared.Models.PredictionData;
 using AutoCareDiray.Shared.Models.RepairModel;
 using AutoCareDiray.Shared.Models.VehicleModel;
-using AutoCareDiray.Shared.Service.ResultService;
-using AutoCareDiray.Shared.Service.PredicateDateService;
 using AutoCareDiray.Shared.Service.IntervalCalculator;
+using AutoCareDiray.Shared.Service.PredicateDateService;
+using AutoCareDiray.Shared.Service.ResultService;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 {
     public partial class CardVehicleViewModel : BaseViewModel
     {
         #region Приватные поля и сервисы
+
+        private const string ReportAllTime = "За всё время";
+        private const string ReportLast6Months = "За 6 месяцев";
+        private const string ReportThisMonth = "За этот месяц";
 
         private readonly IPdfService _pdfService;
         private CancellationTokenSource _cts;
@@ -27,9 +38,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         private int _noteId = 0;
         private VehicleNotes _noteForUpdate;
 
-        // Для отчетов
-        private DateTime _startDate;
-
         #endregion
 
         #region Коллекции для UI
@@ -37,6 +45,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [ObservableProperty] private ObservableCollection<WarningRepairUI> warningRepairType = new();
         [ObservableProperty] private ObservableCollection<VehicleNotes> vehicleNotes = new();
         [ObservableProperty] private ObservableCollection<RepairType> allTrackedRepairTypes = new();
+        [ObservableProperty] private ObservableCollection<string> reportPeriods = new();
 
         #endregion
 
@@ -54,8 +63,17 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [ObservableProperty] private string newContentNote;
         [ObservableProperty] private string buttonName = "Добавить заметку";
 
-        // Отчеты
-        [ObservableProperty] private string selectedYearReport = "NowYear";
+        // Настройки PDF-отчёта (новое)
+        [ObservableProperty] private string selectedReportPeriod = $"{DateTime.Now.Year} год";
+        [ObservableProperty] private bool pdfIncludeVehicleInfo = true;
+        [ObservableProperty] private bool pdfIncludeSummary = true;
+        [ObservableProperty] private bool pdfIncludeWarnings = true;
+        [ObservableProperty] private bool pdfIncludeRepairs = true;
+        [ObservableProperty] private bool pdfIncludeRefills = true;
+        [ObservableProperty] private bool pdfIncludeExpenses = true;
+        [ObservableProperty] private bool pdfIncludeNotes = false;
+        [ObservableProperty] private bool isPdfBusy = false;
+        [ObservableProperty] private bool hasSavedPdf = false;
 
         // Нейросеть
         [ObservableProperty] private string predictionText = "ИИ: расчет...";
@@ -81,10 +99,13 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
             _vehicleId = vehicleId;
 
             await LoadVehicleAsync();
-            StartAiWarmupInBackground(); // Запускаем прогрев ИИ в фоне
+            StartAiWarmupInBackground();
 
-            MileageConvert = $"{VehicleCard.Mileage:N0} {VehicleCard.UnitDistance}";
-            FuelTankConvert = $"{VehicleCard.FuelTank} {VehicleCard.UnitVolume}";
+            if (VehicleCard != null)
+            {
+                MileageConvert = $"{VehicleCard.Mileage:N0} {VehicleCard.UnitDistance}";
+                FuelTankConvert = $"{VehicleCard.FuelTank} {VehicleCard.UnitVolume}";
+            }
 
             _isInitialize = true;
         }
@@ -96,6 +117,10 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
             {
                 VehicleCard = resultVehicle.Data;
 
+                // Проверяем, есть ли уже сохранённый PDF и собираем периоды для отчёта
+                HasSavedPdf = !string.IsNullOrEmpty(VehicleCard.PdfFile) && File.Exists(VehicleCard.PdfFile);
+                BuildReportPeriods();
+
                 // Загружаем предупреждения о ТО и сразу считаем просрочку
                 var resultWarning = IntervalCalculatroService.CalculatingWarningList(VehicleCard);
                 WarningRepairType.Clear();
@@ -106,14 +131,12 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                     {
                         double overdue = 0;
 
-                        // Если у детали есть интервал пробега, вычисляем просрочку
                         if (item.IntervalMileage > 0)
                         {
                             double expectedMileage = item.LastServiceMileage + item.IntervalMileage;
                             overdue = VehicleCard.Mileage - expectedMileage;
                         }
 
-                        // Заворачиваем в нашу красивую UI-модель и добавляем в список
                         WarningRepairType.Add(new WarningRepairUI
                         {
                             Repair = item,
@@ -122,7 +145,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                     }
                 }
 
-                // Заполняем список всех деталей (это нужно для нейросети)
+                // Заполняем список всех деталей (для нейросети)
                 AllTrackedRepairTypes.Clear();
                 if (VehicleCard.RepairTypes != null)
                 {
@@ -133,7 +156,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 
         partial void OnSelectedModeChanged(string value)
         {
-            // Ленивая загрузка заметок (грузим только когда нажали на вкладку)
+            // Ленивая загрузка заметок
             if (value == "Notes" && !VehicleNotes.Any())
             {
                 LoadNotesAsync();
@@ -147,7 +170,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         private async void LoadNotesAsync()
         {
             var result = await _dataService.GetListVehicleNotesAsync(_vehicleId, _cts.Token);
-            if (result is Result<List<VehicleNotes>> resultNotes)
+            if (result is Result<List<VehicleNotes>> resultNotes && resultNotes.Data != null)
             {
                 VehicleNotes.Clear();
                 foreach (var notes in resultNotes.Data) VehicleNotes.Add(notes);
@@ -242,56 +265,180 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 
         #region Работа с Отчетами (PDF)
 
-        partial void OnSelectedYearReportChanged(string value)
+        private void BuildReportPeriods()
         {
-            DateTime nowDate = DateTime.UtcNow;
-            if (value == "NowYear") _startDate = new DateTime(nowDate.Year, 1, 1);
-            else if (value == "PastYear") _startDate = new DateTime(nowDate.Year - 1, 1, 1);
-            else _startDate = VehicleCard.YearPurchase;
+            int currentYear = DateTime.Now.Year;
+            int purchaseYear = VehicleCard?.YearPurchase.Year > 1970
+                ? VehicleCard.YearPurchase.Year
+                : currentYear - 1;
+            int startYear = Math.Min(purchaseYear, currentYear - 1);
+
+            ReportPeriods.Clear();
+            for (int year = currentYear; year >= startYear; year--)
+            {
+                ReportPeriods.Add($"{year} год");
+            }
+
+            ReportPeriods.Add(ReportThisMonth);
+            ReportPeriods.Add(ReportLast6Months);
+            ReportPeriods.Add(ReportAllTime);
+
+            SelectedReportPeriod = $"{currentYear} год";
+        }
+
+        private (DateTime? Start, DateTime End) ResolveReportDateRange()
+        {
+            var now = DateTime.Now;
+
+            if (string.IsNullOrWhiteSpace(SelectedReportPeriod) || SelectedReportPeriod == ReportAllTime)
+                return (null, now);
+
+            if (SelectedReportPeriod == ReportThisMonth)
+                return (new DateTime(now.Year, now.Month, 1), now);
+
+            if (SelectedReportPeriod == ReportLast6Months)
+                return (now.AddMonths(-6).Date, now);
+
+            string yearPart = SelectedReportPeriod.Split(' ')[0];
+            if (int.TryParse(yearPart, out int year))
+            {
+                var start = new DateTime(year, 1, 1);
+                var end = year == now.Year ? now : new DateTime(year, 12, 31, 23, 59, 59);
+                return (start, end);
+            }
+
+            return (null, now);
         }
 
         [RelayCommand]
-        public async void CreatePdfStatVehicle()
+        public async Task CreatePdfStatVehicle()
         {
-            if (VehicleCard.PdfFile != null)
-            {
-                _pdfService.DeletePdf(VehicleCard.PdfFile);
-            }
+            if (IsPdfBusy || VehicleCard == null) return;
 
-            var result = await _pdfService.CreatePdfStateAsync(VehicleCard, _startDate, DateTime.UtcNow);
-            if (!result.Success)
+            if (!PdfIncludeVehicleInfo && !PdfIncludeSummary && !PdfIncludeWarnings &&
+                !PdfIncludeRepairs && !PdfIncludeRefills && !PdfIncludeExpenses && !PdfIncludeNotes)
             {
-                await _dialogService.ShowToastAsync(result.ErrorMessage);
+                await _dialogService.ShowToastAsync("Выберите хотя бы один раздел для отчёта");
                 return;
             }
 
-            if (result is Result<string> resultFile)
+            IsPdfBusy = true;
+            try
             {
-                var resultSave = await _dialogService.ShowChoiceDisplayAlertAsync("Сохранение", "Вы хотите сохранить данный PDF?", "Да", "Нет");
-                if (resultSave)
+                // 1. Загружаем полные данные авто (ремонты, запчасти, заправки, расходы)
+                var fullResult = await _dataService.GetVehicleForReportAsync(_vehicleId, _cts.Token);
+                if (fullResult is not Result<Vehicle> fullVehicle || !fullVehicle.Success || fullVehicle.Data == null)
                 {
-                    VehicleCard.PdfFile = resultFile.Data;
-                    var resultUpdate = await _dataService.UpdateVehiclePdfAsync(VehicleCard.Id, VehicleCard.PdfFile, _cts.Token);
+                    await _dialogService.ShowToastAsync(fullResult.ErrorMessage ?? "Не удалось загрузить данные");
+                    return;
+                }
 
-                    if (resultUpdate.Success) await _dialogService.ShowToastAsync("PDF сохранен");
-                    else await _dialogService.ShowToastAsync("Ошибка при сохранении PDF");
+                // 2. Если включены заметки — догружаем их отдельно
+                List<VehicleNotes>? notesForPdf = null;
+                if (PdfIncludeNotes)
+                {
+                    var notesRes = await _dataService.GetListVehicleNotesAsync(_vehicleId, _cts.Token);
+                    if (notesRes is Result<List<VehicleNotes>> typedNotes && typedNotes.Success)
+                        notesForPdf = typedNotes.Data;
+                }
+
+                // 3. Собираем параметры отчёта
+                var (startDate, endDate) = ResolveReportDateRange();
+                var options = new PdfReportOptions
+                {
+                    PeriodLabel = SelectedReportPeriod,
+                    StartDate = startDate,
+                    EndDate = endDate,
+                    IncludeVehicleInfo = PdfIncludeVehicleInfo,
+                    IncludeSummaryMetrics = PdfIncludeSummary,
+                    IncludeWarnings = PdfIncludeWarnings,
+                    IncludeRepairs = PdfIncludeRepairs,
+                    IncludeRefills = PdfIncludeRefills,
+                    IncludeExpenses = PdfIncludeExpenses,
+                    IncludeNotes = PdfIncludeNotes
+                };
+
+                // 4. Генерируем PDF через SkiaSharp
+                var pdfResult = await _pdfService.CreatePdfReportAsync(fullVehicle.Data, options, notesForPdf);
+                if (pdfResult is not Result<string> fileResult || !fileResult.Success || string.IsNullOrEmpty(fileResult.Data))
+                {
+                    await _dialogService.ShowToastAsync(pdfResult.ErrorMessage ?? "Ошибка создания PDF");
+                    return;
+                }
+
+                // 5. Подтверждение сохранения
+                bool shouldSave = await _dialogService.ShowChoiceDisplayAlertAsync(
+                    "Отчёт готов",
+                    "Сохранить и прикрепить этот PDF к автомобилю?",
+                    "Сохранить",
+                    "Отмена");
+
+                if (shouldSave)
+                {
+                    string? oldPdf = VehicleCard.PdfFile;
+                    VehicleCard.PdfFile = fileResult.Data;
+
+                    var updateResult = await _dataService.UpdateVehiclePdfAsync(VehicleCard.Id, VehicleCard.PdfFile, _cts.Token);
+                    if (updateResult.Success)
+                    {
+                        // Старый файл удаляем только после успешного сохранения нового
+                        if (!string.IsNullOrEmpty(oldPdf) && oldPdf != fileResult.Data)
+                            _pdfService.DeletePdf(oldPdf);
+
+                        HasSavedPdf = true;
+                        await _dialogService.ShowToastAsync("PDF сохранён");
+
+                        var openResult = await _pdfService.OpenPdfAsync(VehicleCard.PdfFile);
+                        if (!openResult.Success)
+                            await _dialogService.ShowToastAsync(openResult.ErrorMessage);
+                    }
+                    else
+                    {
+                        VehicleCard.PdfFile = oldPdf;
+                        _pdfService.DeletePdf(fileResult.Data);
+                        await _dialogService.ShowToastAsync(updateResult.ErrorMessage ?? "Ошибка при сохранении PDF");
+                    }
                 }
                 else
                 {
-                    _pdfService.DeletePdf(resultFile.Data);
+                    _pdfService.DeletePdf(fileResult.Data);
                 }
+            }
+            finally
+            {
+                IsPdfBusy = false;
             }
         }
 
         [RelayCommand]
-        public async void OpenPdfFile()
+        public async Task OpenPdfFile()
         {
             if (string.IsNullOrEmpty(VehicleCard?.PdfFile))
             {
-                await _dialogService.ShowToastAsync("Сначала сформируйте отчет.");
+                await _dialogService.ShowToastAsync("Сначала сформируйте отчёт.");
                 return;
             }
-            await _pdfService.OpenPdfAsync(VehicleCard.PdfFile);
+
+            var result = await _pdfService.OpenPdfAsync(VehicleCard.PdfFile);
+            if (!result.Success)
+                await _dialogService.ShowToastAsync(result.ErrorMessage);
+        }
+
+        [RelayCommand]
+        public async Task SharePdfFile()
+        {
+            if (string.IsNullOrEmpty(VehicleCard?.PdfFile))
+            {
+                await _dialogService.ShowToastAsync("Сначала сформируйте отчёт.");
+                return;
+            }
+
+            var result = await _pdfService.SharePdfAsync(
+                VehicleCard.PdfFile,
+                $"Отчёт {VehicleCard.NameVehicle} ({SelectedReportPeriod})");
+
+            if (!result.Success)
+                await _dialogService.ShowToastAsync(result.ErrorMessage);
         }
 
         #endregion
@@ -394,7 +541,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         public RepairType Repair { get; set; }
         public double OverdueMileage { get; set; }
 
-        // Умное свойство: само поймет, просрочено по пробегу или по дате
         public string OverdueText
         {
             get
