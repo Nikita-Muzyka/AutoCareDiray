@@ -27,7 +27,7 @@
 
         <Tab Title="Графики"
              Route="Graphs"
-             Icon="settings_icon.png">
+             Icon="graph_icon.png">
             <ShellContent ContentTemplate="{DataTemplate graphs:GraphsView}"/>
         </Tab>
 

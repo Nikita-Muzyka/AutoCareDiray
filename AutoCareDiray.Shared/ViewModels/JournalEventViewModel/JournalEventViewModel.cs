@@ -250,7 +250,7 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                         Mileage = null, // У расходов нет пробега — строка в карточке скроется без пустого места
                         Cost = expense.Cost,
                         ExpirationDate = expense.ExpirationDate, // Отобразится в карточке, только если задана дата
-                        IconSource = "refill_icon.png" // TODO: замени на иконку расходов (например, expense_icon.png)
+                        IconSource = "expense_icon.png" // TODO: замени на иконку расходов (например, expense_icon.png)
                     });
                 }
             }
