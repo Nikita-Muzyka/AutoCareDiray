@@ -223,7 +223,6 @@ namespace AutoCareDiray.Shared.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ArticleNumberPart")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("CostPart")

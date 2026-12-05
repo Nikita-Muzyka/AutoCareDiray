@@ -28,6 +28,7 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
         private CancellationTokenSource _cts;
         private CancellationTokenSource _searchCts;
         private readonly IMainThreadService _mainThreadService;
+        private readonly IPreferencesService _preferencesService;
 
         // Полный кэш всех событий выбранного автомобиля (для быстрого локального поиска и фильтрации)
         private List<TimelineEvent> _journalDB = new();
@@ -67,11 +68,13 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             IDialogService dialog,
             IDataService data,
             INavigationService navigate,
-            IMainThreadService mainThread)
+            IMainThreadService mainThread,
+            IPreferencesService pref)
             : base(dialog, data, navigate)
         {
             _cts = new CancellationTokenSource();
             _mainThreadService = mainThread;
+            _preferencesService = pref;
         }
 
         #region Обработчики изменений фильтров (Source Generator)
@@ -84,6 +87,7 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                 IsEventTypeFilterVisible = true;
                 IsSearchFilterVisible = true;
 
+                _preferencesService.SetVehicleId(value.Id);
                 await InitilizeJournal();
             }
             else
@@ -150,7 +154,6 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             var result = await _dataService.GetListVehicleNameAsync(_cts.Token);
             if (result is Result<List<Vehicle>> resultVehicles && resultVehicles.Success && resultVehicles.Data != null)
             {
-                int? previousVehicleId = SelectedVehicle?.Id;
 
                 Vehicles.Clear();
                 foreach (var vehicle in resultVehicles.Data)
@@ -158,15 +161,22 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                     Vehicles.Add(vehicle);
                 }
 
+                Vehicle current= new();
                 // Если машина уже была выбрана ранее — обновляем её журнал (например, после возврата со страницы создания)
-                if (previousVehicleId.HasValue)
+                if (Vehicles.Count < 2)
                 {
-                    var current = Vehicles.FirstOrDefault(v => v.Id == previousVehicleId.Value);
-                    if (current != null)
-                    {
-                        SelectedVehicle = current;
-                        await InitilizeJournal();
-                    }
+                    current = Vehicles.FirstOrDefault();
+                }
+                else if (_preferencesService.GetDefaultVehicleId() != 0)
+                {
+                    int defaultVehicleId = _preferencesService.GetDefaultVehicleId();
+                    current = Vehicles.FirstOrDefault(v => v.Id == defaultVehicleId);
+                }
+
+                if (current != null)
+                {
+                    SelectedVehicle = current;
+                    await InitilizeJournal();
                 }
             }
         }

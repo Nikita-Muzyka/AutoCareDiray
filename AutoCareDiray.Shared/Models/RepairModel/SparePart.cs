@@ -12,7 +12,7 @@ namespace AutoCareDiray.Shared.Models.RepairModel
 
         public int id { get; set; }
         public string NamePart {  get; set; }
-        public string ArticleNumberPart { get; set; }
+        public string? ArticleNumberPart { get; set; }
         public decimal CostPart { get; set; }
         public string CurrentCurrencySing { get; set; }
         public string DisplayCost 

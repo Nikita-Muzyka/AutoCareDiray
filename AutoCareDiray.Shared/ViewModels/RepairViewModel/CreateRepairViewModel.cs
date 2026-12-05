@@ -13,7 +13,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
-
 namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
 {
     public partial class CreateRepairViewModel : BaseViewModel
@@ -24,10 +23,11 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         private readonly RepairValidation _validationRepair;
         private readonly IPhotoPicker _photoPicker;
         private readonly IPreferencesService _preferencesService;
+        private readonly EventHandler<DataErrorsChangedEventArgs> _errorsChangedHandler;
 
         private Repair _repair;
         private Vehicle _vehicle;
-        private RepairType _newRepairType; // Переименовал: понятнее, что это новый тип
+        private RepairType _newRepairType;
 
         private int _vehicleId = -1;
         private int _repairId = -1;
@@ -71,7 +71,7 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [ObservableProperty] private string titleNewRepairType;
         [ObservableProperty] private string selectedCurrencySignPart;
         [ObservableProperty] private string selectedCurrencySignAllCost;
-        [ObservableProperty] private string mileageUnit = "км"; // По умолчанию ставим "км"
+        [ObservableProperty] private string mileageUnit = "км";
 
         #endregion
 
@@ -99,7 +99,8 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         {
             _cts = new CancellationTokenSource();
             _validationRepair = validation;
-            _validationRepair.ErrorsChanged += (s, e) => OnErrorsChangedUI(e);
+            _errorsChangedHandler = (s, e) => OnErrorsChangedUI(e);
+            _validationRepair.ErrorsChanged += _errorsChangedHandler;
             _photoPicker = photoPicker;
             _preferencesService = preferencesService;
         }
@@ -121,6 +122,12 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         {
             if (_isInitialized) return;
 
+            CurrencyPicker = new ObservableCollection<string>(CurrencyList.GetListMoneySign());
+            OnPropertyChanged(nameof(CurrencyPicker));
+
+            SelectedCurrencySignPart = _preferencesService.GetDefaultMoneySign();
+            SelectedCurrencySignAllCost = SelectedCurrencySignPart;
+
             if (query.TryGetValue("VehicleId", out var vehicleIdObj) && vehicleIdObj is int vehicleId)
             {
                 _vehicleId = vehicleId;
@@ -133,20 +140,13 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 _isInitialized = true;
                 await LoadingUpdate();
             }
-
-            CurrencyPicker = new ObservableCollection<string>(CurrencyList.GetListMoneySign());
-            OnPropertyChanged(nameof(CurrencyPicker));
-
-            SelectedCurrencySignPart = _preferencesService.GetDefaultMoneySign();
-            SelectedCurrencySignAllCost = SelectedCurrencySignPart;
         }
 
         public async Task LoadingUpdate()
         {
             var result = await _dataService.GetRepairAsync(_repairId, _cts.Token);
 
-            // Pattern matching: безопасный кастинг и проверка в одной строке
-            if (result is not Result<Repair> repairResult)
+            if (result is not Result<Repair> repairResult || repairResult.Data is null)
             {
                 StatusMessage = result.ErrorMessage;
                 return;
@@ -156,37 +156,60 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             ButtonName = "Редактировать";
 
             var data = repairResult.Data;
-            SelectedRepairType = data.RepairType;
-            IntervalMileageFilled = data.RepairType.IntervalMileage;
-            IntervalMonthsFilled = data.RepairType.IntervalMonth;
+            _vehicleId = data.VehicleId;
+
+            // Загружаем все типы ремонта авто, чтобы в Picker был полный список и автовыбор нужного
+            RepairTypes.Clear();
+            var vehicleResult = await _dataService.GetVehicleAndRepairTypesAsync(_vehicleId, _cts.Token);
+            if (vehicleResult is Result<Vehicle> typedVehicle && typedVehicle.Data?.RepairTypes != null)
+            {
+                _vehicle = typedVehicle.Data;
+                foreach (var rt in _vehicle.RepairTypes.Where(r => r != null))
+                    RepairTypes.Add(rt);
+            }
+
+            // Если текущего типа ремонта по какой-то причине нет в списке — добавляем его вручную
+            var matchedType = RepairTypes.FirstOrDefault(rt => rt.Id == data.RepairTypeId);
+            if (matchedType == null && data.RepairType != null)
+            {
+                RepairTypes.Add(data.RepairType);
+                matchedType = data.RepairType;
+            }
+
+            SelectedRepairType = matchedType;
+
+            if (matchedType != null)
+            {
+                IntervalMileageFilled = matchedType.IntervalMileage;
+                IntervalMonthsFilled = matchedType.IntervalMonth;
+            }
+
+            // Автоматически восстанавливаем вид работ и остальные поля формы
+            SelectedJob = data.Job;
+            ServiceName = data.ServiceName;
+            CommentMechanic = data.CommentMechanic;
             DateRepairSelected = data.DateRepair;
             MileageFilled = data.CurrentMileage;
             CostFilled = data.Cost;
             DescriptionFilled = data.Description;
-            _vehicleId = data.VehicleId;
-            MileageUnit = data.Vehicle.UnitDistance ?? "км";
+            MileageUnit = data.Vehicle?.UnitDistance ?? _vehicle?.UnitDistance ?? "км";
 
+            ListSpareParts.Clear();
             if (data.SpareParts != null)
             {
-                ListSpareParts.Clear();
                 foreach (var part in data.SpareParts)
                     ListSpareParts.Add(part);
             }
 
-            RepairTypes.Clear();
-            RepairTypes.Add(data.RepairType);
-
+            AttachedPhotos.Clear();
             if (data.Photos != null)
             {
-                AttachedPhotos.Clear();
                 foreach (var photo in data.Photos)
                 {
                     if (File.Exists(photo))
                         AttachedPhotos.Add(photo);
                 }
             }
-
-            SelectedRepairType = RepairTypes.FirstOrDefault();
         }
 
         public async Task LoadingCreate()
@@ -227,7 +250,7 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             IsCancelCreateRepairType = true;
             SelectedRepairType = null;
 
-            Categories.Clear(); // Важно: очищать перед добавлением, чтобы избежать дублирования
+            Categories.Clear();
             foreach (RepairCategory cat in Enum.GetValues(typeof(RepairCategory)))
             {
                 Categories.Add(cat.GetDisplay());
@@ -237,7 +260,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [RelayCommand]
         public async Task CreateNewRepairType()
         {
-            
             if (RepairTypes.Any(c => c.TitleRepair == TitleNewRepairType))
             {
                 await _dialogService.ShowToastAsync("Данный тип ремонта уже существует");
@@ -273,11 +295,13 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [RelayCommand]
         public async Task ProcessingRepair()
         {
+            StatusMessage = string.Empty;
+
             ValidationAll();
             if (HasErrors) return;
 
             // Шаг 1: Создаём новый тип ремонта, если он был создан пользователем
-            if (SelectedRepairType == _newRepairType)
+            if (SelectedRepairType == _newRepairType && _newRepairType != null)
             {
                 if (!await TryCreateNewRepairTypeAsync())
                     return;
@@ -341,15 +365,21 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [RelayCommand]
         public void CreateSparePart()
         {
+            if (string.IsNullOrWhiteSpace(CreateNamePart) && CreateCostPart <= 0)
+                return;
+
             var sparePart = new SparePart()
             {
-                NamePart = CreateNamePart,
-                ArticleNumberPart = CreateArticleNumberPart,
+                NamePart = CreateNamePart?.Trim() ?? string.Empty,
+                ArticleNumberPart = CreateArticleNumberPart?.Trim() ?? string.Empty,
                 CostPart = CreateCostPart,
                 CurrentCurrencySing = SelectedCurrencySignPart
             };
 
             ListSpareParts.Add(sparePart);
+
+            // Автоматически включаем стоимость добавленной детали в общую стоимость
+            CostFilled += sparePart.CostPart;
 
             // Очищаем поля ввода
             CreateNamePart = string.Empty;
@@ -360,18 +390,23 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [RelayCommand]
         public async Task ShowOptions(SparePart part)
         {
+            if (part == null) return;
+
             var result = await _dialogService.ShowDisplayAction();
 
             switch (result)
             {
                 case "Удалить":
-                    ListSpareParts.Remove(part);
+                    if (ListSpareParts.Remove(part))
+                        CostFilled = Math.Max(0, CostFilled - part.CostPart);
                     break;
+
                 case "Редактировать":
                     CreateNamePart = part.NamePart;
                     CreateArticleNumberPart = part.ArticleNumberPart;
                     CreateCostPart = part.CostPart;
-                    ListSpareParts.Remove(part);
+                    if (ListSpareParts.Remove(part))
+                        CostFilled = Math.Max(0, CostFilled - part.CostPart);
                     break;
             }
         }
@@ -388,10 +423,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             IsSelectedRepairTypeError = _validationRepair.ValidationSelectedRepairType(SelectedRepairType);
         }
 
-        /// <summary>
-        /// Добавляет сообщение об ошибке к StatusMessage, избегая дублирования разделителей.
-        /// Применяется везде, где возвращается ошибка от сервисов.
-        /// </summary>
         private void AppendError(string errorMessage)
         {
             if (string.IsNullOrWhiteSpace(errorMessage))
@@ -403,10 +434,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 StatusMessage += " " + errorMessage;
         }
 
-        /// <summary>
-        /// Пытается создать новый тип ремонта в базе.
-        /// Возвращает true при успехе, false при ошибке.
-        /// </summary>
         private async Task<bool> TryCreateNewRepairTypeAsync()
         {
             var result = await _dataService.CreateRepairTypeAsync(_newRepairType, _cts.Token);
@@ -416,19 +443,21 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 return false;
             }
 
-            // Получаем созданный тип с актуальным Id
             var getResult = await _dataService.GetRepairTypeAsync(_newRepairType, _cts.Token);
-            if (getResult is Result<RepairType> typedResult)
+            if (getResult is Result<RepairType> typedResult && typedResult.Data != null)
             {
+                int index = RepairTypes.IndexOf(_newRepairType);
                 _newRepairType = typedResult.Data;
+
+                if (index >= 0)
+                    RepairTypes[index] = _newRepairType;
+
+                SelectedRepairType = _newRepairType;
             }
 
             return true;
         }
 
-        /// <summary>
-        /// Сохраняет фото и присваивает пути к объекту ремонта.
-        /// </summary>
         private async Task TrySavePhotosAsync(Repair repair)
         {
             var result = await _photoPicker.SavePhotosAsync(AttachedPhotos, _cts.Token);
@@ -438,10 +467,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             }
         }
 
-        /// <summary>
-        /// Создаёт или обновляет ремонт в базе в зависимости от режима.
-        /// Возвращает true при успехе, false при ошибке.
-        /// </summary>
         private async Task<bool> TrySaveRepairAsync(Repair repair)
         {
             Result result;
@@ -468,10 +493,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             return true;
         }
 
-        /// <summary>
-        /// Обновляет пробег автомобиля и интервалы обслуживания типа ремонта.
-        /// Возвращает false при критических ошибках (например, не удалось сохранить тип).
-        /// </summary>
         private async Task<bool> TryUpdateRepairRelatedDataAsync()
         {
             if (SelectedRepairType is null)
@@ -487,7 +508,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             {
                 _vehicle = vehicleTypedResult.Data;
 
-                // ✅ ТЕПЕРЬ БЕЗОПАСНО: _vehicle точно не null
                 if (MileageFilled > _vehicle.Mileage)
                 {
                     var mileageResult = await _dataService.UpdateVehicleMileageAsync(_vehicleId, MileageFilled, _cts.Token);
@@ -506,9 +526,6 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             return true;
         }
 
-        /// <summary>
-        /// Создаёт объект Repair на основе текущих данных формы.
-        /// </summary>
         private Repair BuildRepairEntity()
         {
             var repair = new Repair()
@@ -532,11 +549,11 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
 
         #endregion
 
-        #region Частичные методы для ObservableProperty (генерируются Source Generator'ом)
+        #region Частичные методы для ObservableProperty
 
         partial void OnSelectedJobChanged(string value)
         {
-            isJobError = _validationRepair.ValidationJob(value);
+            IsJobError = _validationRepair.ValidationJob(value);
         }
 
         partial void OnSelectedRepairTypeChanged(RepairType value)
@@ -587,9 +604,7 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [RelayCommand]
         public void OffEvent()
         {
-            // TODO: Эта отписка не работает из-за нового анонимного делегата.
-            // Нужно сохранить EventHandler в поле, чтобы можно было отписаться корректно.
-            _validationRepair.ErrorsChanged -= (s, e) => OnErrorsChangedUI(e);
+            _validationRepair.ErrorsChanged -= _errorsChangedHandler;
         }
 
         #endregion

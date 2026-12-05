@@ -20,6 +20,7 @@ namespace AutoCareDiray.Shared.Interface
         string GetDefaultShortVolume();
         string GetDefaultMoney();
         string GetDefaultMoneySign();
-
+        int GetDefaultVehicleId();
+        void SetVehicleId(int unit);
     }
 }

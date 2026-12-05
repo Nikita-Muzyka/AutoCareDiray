@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace AutoCareDiray.Service.PreferencesService
 {
     public class PreferencesService : IPreferencesService
@@ -73,6 +74,15 @@ namespace AutoCareDiray.Service.PreferencesService
         {
             var money = Preferences.Default.Get("UnitMoney", "RUB");
             return CurrencyList.GetMoneySign(money);
+        }
+        public int GetDefaultVehicleId()
+        {
+            var defUnit = Preferences.Default.Get("IdVehicle", 0);
+            return defUnit;
+        }
+        public void SetVehicleId(int unit)
+        {
+            Preferences.Default.Set("IdVehicle", unit);
         }
     }
 }
