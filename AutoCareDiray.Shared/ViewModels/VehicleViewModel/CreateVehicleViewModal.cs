@@ -20,11 +20,13 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
     {
         #region Основные поля для работы
 
-        private VehicleValidation _vehicleValidation;
-        private IPhotoPicker _photoPicker;
+        private readonly VehicleValidation _vehicleValidation;
+        private readonly IPhotoPicker _photoPicker;
+        private readonly IUnitService _unitService;
+        private readonly IPreferencesService _preferencesService;
         private CancellationTokenSource _cts;
         private Vehicle _vehicle;
-        private List<RepairType> _listRepairType;
+        private string defaultPhoto = "add_photo_image.png";
         //Инициализирована ли страница
         private bool _isInitilized = false;
         //переключатель с создания авто на обновление данных авто
@@ -33,85 +35,87 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 
 
         #region Свойства для работы UI
-        [ObservableProperty]
-        private ObservableCollection<RepairGroup> repairGrouped;
-        [ObservableProperty]
-        private RepairGroup selectedGroup;
 
-        [ObservableProperty]
-        private bool isNameVehicle = false;
-        [ObservableProperty]
-        private bool isYearPurchaseError = false;
-        [ObservableProperty]
-        private bool isVinCode = false;
-        [ObservableProperty]
-        private bool isStateNumber = false;
+        public ObservableCollection<string> UnitDistances { get; set; } = new();
+        public ObservableCollection<string> UnitVolumes { get; set; } = new();
+
         [ObservableProperty]
         private bool isMileageError = false;
         [ObservableProperty]
-        private bool isMileage = false;
-        [ObservableProperty]
         private bool isTypeVehicleError = false;
         [ObservableProperty]
-        private string buttonName = "Создать";
+        private bool isNameVehicleError = false;
+        [ObservableProperty]
+        private bool isFuelTankError = false;
+
 
         [ObservableProperty]
         private string nameVehicle = String.Empty;
-        [ObservableProperty]
-        private DateTime yearCreateSelected = new DateTime(1970, 1, 1);
-        [ObservableProperty]
-        private string mileage = String.Empty;
         [ObservableProperty]
         private string vinCode = String.Empty;
         [ObservableProperty]
         private string stateNumber = String.Empty;
         [ObservableProperty]
-        private DateTime yearPurchaseSelected = new DateTime(1970,1,1);
-        [ObservableProperty]
         private string selectedTypeVehicle = String.Empty;
-        [ObservableProperty]
-        private DateTime dateNow = DateTime.Today;
         [ObservableProperty]
         private string transmissionType = String.Empty;
         [ObservableProperty]
-        private string pathPhoto = "car_add_icon.png";
+        private string pathPhoto = "add_photo_image.png";
+        [ObservableProperty]
+        private string buttonName = "Создать";
         [ObservableProperty]
         private string statusMessage;
+        [ObservableProperty]
+        private string selectedUnitDistance;
+        [ObservableProperty]
+        private string selectedUnitVolume;
+        [ObservableProperty]
+        public string fuelTankText;
+        [ObservableProperty]
+        public string mileageText;
 
-        private string _newPhoto;
+
+        [ObservableProperty]
+        private double mileage;
+        [ObservableProperty]
+        private double fuelTank;
+
+
+        [ObservableProperty]
+        private DateTime dateNow = DateTime.Today;
+        [ObservableProperty]
+        private DateTime yearPurchaseSelected = DateTime.Today;
+
+        private bool _newPhoto;
+
+
        
         #endregion
 
 
         public CreateVehicleViewModel(IDialogService dialogService,IDataService dataService,INavigationService navigation,IPhotoPicker photoPicker,
-            VehicleValidation vehicleValidation) : base(dialogService,dataService,navigation)
+            VehicleValidation vehicleValidation,IUnitService units,IPreferencesService pref) : base(dialogService,dataService,navigation)
         {
             _vehicleValidation = vehicleValidation;
             _photoPicker = photoPicker;
+            _unitService = units;
+            _preferencesService = pref;
             _vehicleValidation.ErrorsChanged += (s, e) => OnErrorsChangedUI(e);
             _cts = new CancellationTokenSource();
         }
 
 
-        #region получение текса ошибок
+        #region Получение текса ошибок
+
         public bool HasErrors => _vehicleValidation.HasErrors;
         public string MileageError => _vehicleValidation.GetErrors(nameof(MileageError)) as string ?? String.Empty;
         public string YearPurchaseError => _vehicleValidation.GetErrors(nameof(YearPurchaseError)) as string ?? String.Empty;
         public string TypeVehicleError => _vehicleValidation.GetErrors(nameof(TypeVehicleError)) as string ?? String.Empty;
+        public string NameVehicleError => _vehicleValidation.GetErrors(nameof(NameVehicleError)) as string ?? String.Empty;
+        public string FuelTankError => _vehicleValidation.GetErrors(nameof(FuelTankError)) as string ?? String.Empty;
+
         #endregion
 
-
-        /// <summary>
-        /// Конвертация данных для создания авто
-        /// </summary>
-        Func<string, int> ConverFromInt = (property) =>
-        {
-            if (int.TryParse(property, out int result))
-            {
-                return result;
-            }
-            else return 0;
-        };
 
         /// <summary>
         /// Инициализация при обновлении данных авто
@@ -124,30 +128,26 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
             if (_isInitilized) return;
             if (VehicleId < 0) return;
 
-            var result = await _dataService.GetVehicleAndRepairTypesForUpdateAsync(VehicleId, _cts.Token);
+            var result = await _dataService.GetVehicleAsync(VehicleId, _cts.Token);
             if (result.Success)
             {
                 var resultVehicle = result as Result<Vehicle>;
                 _vehicle = resultVehicle.Data ?? new Vehicle();
-                var groups = _vehicle.RepairTypes
-                    .GroupBy(g => g.Category)
-                    .Select(g => new RepairGroup(g.Key,g.ToList()))
-                    .ToList();
-                RepairGrouped = new ObservableCollection<RepairGroup>(groups);
-                _listRepairType = RepairGrouped.SelectMany(c => c).ToList();
 
                 _isUpdateVehicle = true;
-                _isInitilized = true;
                 ButtonName = "Изменить";
 
                 if (File.Exists(_vehicle.PhotoVehicle)) PathPhoto = _vehicle.PhotoVehicle;
                 NameVehicle = _vehicle.NameVehicle;
-                YearCreateSelected = _vehicle.YearCreate;
                 YearPurchaseSelected = _vehicle.YearPurchase;
-                Mileage = _vehicle.Mileage.ToString();
+                Mileage = _vehicle.Mileage;
+                StateNumber = _vehicle.StateNumber;
                 SelectedTypeVehicle = _vehicle.VehicleType;
                 VinCode = _vehicle.VinCode;
+                FuelTank = _vehicle.FuelTank;
                 if (string.IsNullOrWhiteSpace(_vehicle.TransmissionType) == false) TransmissionType = _vehicle.TransmissionType;
+                _isInitilized = true;
+                InitilizeUnits();
             }
         }
 
@@ -155,16 +155,36 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         /// Инициализация при создании авто
         /// </summary>
         [RelayCommand]
-        public async Task InitilizeForCreateVeicle()
+        public void InitilizeForCreateVeicle()
         {
             if (_isInitilized) return;
+            InitilizeUnits();
+        }
 
-            var groups = CreateRepairTypeGroups();
+        private void InitilizeUnits()
+        {
+            var unitsDistance = _unitService.GetListUnitDistances();
+            var unitsVolume = _unitService.GetListUnitVolume();
 
-            RepairGrouped = new ObservableCollection<RepairGroup>(groups);
+            UnitDistances.Clear();
+            UnitVolumes.Clear();
 
-            _listRepairType = RepairGrouped.SelectMany(c => c).ToList();
-            _isInitilized = true;
+            foreach (var unit in unitsDistance) UnitDistances.Add(unit);
+            foreach (var unit in unitsVolume) UnitVolumes.Add(unit);
+
+            if (_isUpdateVehicle)
+            {
+                SelectedUnitDistance = UnitDistances.Where(x => x == _vehicle.UnitDistance).FirstOrDefault() ?? UnitDistances.First();
+                SelectedUnitVolume = UnitVolumes.Where(x => x == _vehicle.UnitVolume).FirstOrDefault() ?? UnitVolumes.First();
+            }
+            else
+            {
+                SelectedUnitDistance = _unitService.GetUnitDistString(_preferencesService.GetUnitDistanseNumber());
+                SelectedUnitVolume = _unitService.GetUnitVolumeString(_preferencesService.GetUnitVolumeNumber());
+            }
+
+            MileageText = $"Введите пробег в  ({SelectedUnitDistance})";
+            FuelTankText = $"Введите объем топливного бака в ({SelectedUnitVolume})";
         }
 
         /// <summary>
@@ -174,36 +194,24 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [RelayCommand]
         public async Task ProcessingAsync()
         {
-            _vehicleValidation.ValidationAll(Mileage, YearPurchaseSelected, YearCreateSelected, SelectedTypeVehicle);
+            ValidationAll();
             if (HasErrors)
             {
                 await _dialogService.ShowToastAsync("Ошибка. Проверте все поля");
                 return;
             }
 
-            int MileageInt = ConverFromInt(Mileage);
-            _listRepairType.RemoveAll(c => c.IsRemoveMaintenance == true);
-
 
             var vehicle = new Vehicle
-                (NameVehicle, YearCreateSelected,
+                (NameVehicle,
                 YearPurchaseSelected, VinCode,
-                StateNumber, TransmissionType,
-                SelectedTypeVehicle, MileageInt,
-                _listRepairType);
+                StateNumber.ToUpper(), TransmissionType,
+                SelectedTypeVehicle, Mileage,
+                FuelTank, SelectedUnitDistance, SelectedUnitVolume);
 
-            if (_newPhoto != null)
-            {
-                var result = await _photoPicker.SavePhotoAsync(_newPhoto, _cts.Token);
-                if (result.Success)
-                {
-                    var resultPhoto = result as Result<string>;
-                    vehicle.PhotoVehicle = resultPhoto.Data;
+            var resultPhoto = await SavePhoto();
 
-                    if(_isUpdateVehicle) await _photoPicker.DeletePhoto(_vehicle.PhotoVehicle);
-                }
-                else await _dialogService.ShowToastAsync(result.ErrorMessage);
-            } //save photo
+            vehicle.PhotoVehicle = resultPhoto;
 
             if (_isUpdateVehicle)
             {
@@ -240,70 +248,96 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         }
 
         /// <summary>
-        /// Работа с кнопкой полностью авто обслужено
-        /// </summary>
-        [RelayCommand]
-        public void ChangeIsServiced()
-        {
-            foreach (var list in _listRepairType)
-            {
-                list.IsServiced = !list.IsServiced;
-                if(list.IsServiced == true)
-                {
-                    if (string.IsNullOrWhiteSpace(Mileage)) continue;
-
-                    var mileageInt = ConverFromInt(Mileage);
-                    list.LastServiceMileage = mileageInt;
-                }
-            }
-        }
-
-        /// <summary>
         /// Добавление фото для авто
         /// </summary>
         [RelayCommand]
-        public async void PickPhoto()
+        public async Task PickPhoto()
         {
             var result = await _photoPicker.PickPhotoAsync();
             if (result.Success)
             {
                 var photoLocation = result as Result<string>;
                 PathPhoto = photoLocation.Data;
-                _newPhoto = PathPhoto;
+                _newPhoto = true;
             }
         }
 
+        private async Task<string> SavePhoto()
+        {
+            if (_newPhoto)
+            {
+                var result = await _photoPicker.SavePhotoAsync(PathPhoto, _cts.Token);
+                if (result.Success)
+                {
+                    if (_vehicle != null)
+                    {
+                        if (File.Exists(_vehicle.PhotoVehicle)) await _photoPicker.DeletePhoto(_vehicle.PhotoVehicle);
+                    }
+                    var resultPhoto = result as Result<string>;
+                    return resultPhoto.Data;
+                }
+                else
+                {
+
+                    await _dialogService.ShowToastAsync(result.ErrorMessage);
+                    return defaultPhoto;
+                }
+            }
+            else
+            {
+                return PathPhoto;
+            }
+        } //save photo
 
         #region Методы CommunityToolKit
 
-        partial void OnTransmissionTypeChanged(string value)
+        partial void OnMileageChanged(double value)
         {
-            foreach (var item in _listRepairType)
-            {
-                if (item.TransmissionType == "Автоматическая" || item.TransmissionType == "Механическая")
-                {
-                    item.IsRemoveMaintenance = item.TransmissionType != value;
-                }
-            }
-        }
-        partial void OnMileageChanged(string value)
-        {
-            _vehicleValidation.ValidationMileage(value);
-        }
-        partial void OnYearCreateSelectedChanged(DateTime value)
-        {
-            _vehicleValidation.ValidationDate(YearPurchaseSelected, YearCreateSelected);
-        }
-        partial void OnYearPurchaseSelectedChanged(DateTime value)
-        {
-            _vehicleValidation.ValidationDate(YearPurchaseSelected, YearCreateSelected);
+            IsMileageError = _vehicleValidation.ValidationMileage(value);
         }
         partial void OnSelectedTypeVehicleChanged(string value)
         {
-            _vehicleValidation.ValidationTypeVehicle(value);
+           IsTypeVehicleError = _vehicleValidation.ValidationTypeVehicle(value);
         }
+        partial void OnNameVehicleChanged(string value)
+        {
+           IsNameVehicleError = _vehicleValidation.ValidationNameVehicle(value);
+        }
+        partial void OnFuelTankChanged(double value)
+        {
+            IsFuelTankError = _vehicleValidation.ValidationFuelTank(value);
+        }
+        partial void OnSelectedUnitDistanceChanged(string value)
+        {
+            MileageText = $"Введите пробег в  ({value})";
+        }
+        partial void OnSelectedUnitVolumeChanged(string value)
+        {
+            FuelTankText = $"Введите объем топливного бака в ({value})";
+        }
+        partial void OnSelectedUnitDistanceChanged(string? oldValue, string newValue)
+        {
+            if(Mileage == 0) return;
+            Mileage = _unitService.GetConvertedMileage(Mileage, newValue,_vehicle.UnitDistance);
+            _vehicle.UnitDistance = newValue;
+        }
+        partial void OnSelectedUnitVolumeChanged(string? oldValue, string newValue)
+        {
+            if (FuelTank == 0) return;
+            FuelTank = _unitService.GetConvertedVolume(FuelTank, newValue, _vehicle.UnitVolume);
+            _vehicle.UnitVolume = newValue;
+        }
+
+
         #endregion
 
+        private void ValidationAll()
+        {
+            IsMileageError = _vehicleValidation.ValidationMileage(Mileage);
+            IsTypeVehicleError = _vehicleValidation.ValidationTypeVehicle(SelectedTypeVehicle);
+            IsNameVehicleError = _vehicleValidation.ValidationNameVehicle(NameVehicle);
+            IsFuelTankError = _vehicleValidation.ValidationFuelTank(FuelTank);
+        }
 
         /// <summary>
         /// Метод которые вызывает event 
@@ -313,22 +347,8 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         {
             OnPropertyChanged(nameof(HasErrors));
             OnPropertyChanged(e.PropertyName);
-            CheckErrorsChanged();
         }
-
-        /// <summary>
-        /// Переключение bool для текста ошибок
-        /// </summary>
-        private void CheckErrorsChanged()
-        {
-            if(MileageError.Any()) IsMileageError = true;
-            else IsMileageError = false;
-            if(YearPurchaseError.Any()) IsYearPurchaseError = true;
-            else IsYearPurchaseError = false;
-            if(TypeVehicleError.Any()) IsTypeVehicleError = true;
-            else IsTypeVehicleError = false;
-        }
-
+       
         /// <summary>
         /// Удаление токена
         /// </summary>
@@ -348,93 +368,5 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
             _vehicleValidation.ErrorsChanged -= (s,e) => OnErrorsChangedUI(e);
         }
 
-        /// <summary>
-        /// Создание RepairType
-        /// </summary>
-        /// <returns></returns>
-        private ObservableCollection<RepairGroup> CreateRepairTypeGroups()
-        {
-            var groups = new ObservableCollection<RepairGroup>
-    {
-        new RepairGroup("Регулярное ТО (Расходники)", new List<RepairType>
-        {
-            // Самое частое. Масло - раз в год или 10к, Фильтры - вместе с ним
-            new("Масло в двигателе и Масляный фильтр", "Регулярное ТО", 10000, 12),
-            new("Воздушный фильтр двигателя", "Регулярное ТО", 20000, 24),
-            new("Салонный фильтр", "Регулярное ТО", 15000, 12),
-            new("Топливный фильтр", "Регулярное ТО", 40000, 48)
-        }),
-
-        new RepairGroup("Тормозная система", new List<RepairType>
-        {
-            // Тормозная жидкость стареет именно от ВРЕМЕНИ (впитывает влагу)
-            new("Тормозная жидкость", "Тормозная система", 40000, 24),
-            new("Передние тормозные колодки", "Тормозная система", 30000),
-            new("Задние тормозные колодки", "Тормозная система", 50000),
-            new("Передние тормозные диски + колодки", "Тормозная система", 70000),
-            new("Задние тормозные диски + колодки", "Тормозная система", 90000),
-            new("Задние барабаны + колодки + тормозной цилиндр", "Тормозная система", 90000),
-            new("Обслуживание суппортов (смазка)", "Тормозная система", 30000, 24),
-            new("Обслуживание передних тормозов", "Тормозная система", 0),
-            new("Обслуживание задних тормозов", "Тормозная система", 0)
-        }),
-
-        new RepairGroup("Двигатель и Зажигание", new List<RepairType>
-        {
-            // Обобщаем ремни и цепи
-            new("Свечи зажигания / накаливания", "Двигатель и Зажигание", 40000, 48),
-            new("Привод ГРМ (Ремень / Цепь)", "Двигатель и Зажигание", 90000, 60),
-            new("Ремни навесного оборудования", "Двигатель и Зажигание", 60000, 60),
-            new("Регулировка клапанов", "Двигатель и Зажигание", 80000)
-        }),
-
-        new RepairGroup("Охлаждение и Климат", new List<RepairType>
-        {
-            // Разделили помпу и антифриз
-            new("Охлаждающая жидкость", "Охлаждение и Климат", 60000, 36),
-            new("Водяная помпа (Насос)", "Охлаждение и Климат", 90000, 60),
-            new("Промывка радиаторов", "Охлаждение и Климат", 60000, 24),
-            new("Обслуживание кондиционера (фреон)", "Охлаждение и Климат", 40000, 24)
-        }),
-
-        new RepairGroup("Трансмиссия (Коробка и Привод)", new List<RepairType>
-        {
-            // Универсальные названия
-            new("Масло в коробке передач", "Трансмиссия", 60000, 48),
-            new("Фильтр коробки передач", "Трансмиссия", 60000, 48,"Автоматическая"),
-            new("Сброс адаптации", "Трансмиссия", 60000, 48,"Автоматическая"),
-            new("Масло в редукторе / мосту", "Трансмиссия", 60000, 48),
-            new("Масло в раздаточной коробке", "Трансмиссия", 60000, 48),
-            new("Сцепление", "Трансмиссия", 100000)
-        }),
-
-        new RepairGroup("Подвеска и Рулевое", new List<RepairType>
-        {
-            new("Жидкость ГУР", "Подвеска и Рулевое", 50000, 36),
-            new("Передние амортизаторы", "Подвеска и Рулевое", 80000),
-            new("Задние амортизаторы", "Подвеска и Рулевое", 90000),
-            new("Стойки и втулки стабилизатора", "Подвеска и Рулевое", 40000),
-            new("Сайлентблоки (комплект)", "Подвеска и Рулевое", 80000),
-            new("Шаровые опоры", "Подвеска и Рулевое", 70000),
-            new("Рулевые наконечники и тяги", "Подвеска и Рулевое", 70000)
-        }),
-
-        new RepairGroup("Шины и Колеса", new List<RepairType>
-        {
-            new("Сход-развал", "Шины и Колеса", 20000, 12),
-            new("Балансировка колес", "Шины и Колеса", 10000, 6),
-            new("Сезонная смена шин", "Шины и Колеса", 0, 6)
-        }),
-
-        new RepairGroup("Кузов и Оптика", new List<RepairType>
-        {
-            new("Щетки стеклоочистителя", "Кузов и Оптика", 15000, 12),
-            new("Обработка кузова (Антикор)", "Кузов и Оптика", 0, 36),
-            new("Замена ламп", "Кузов и Оптика")
-        })
-    };
-
-            return groups;
-        }
     }
 }

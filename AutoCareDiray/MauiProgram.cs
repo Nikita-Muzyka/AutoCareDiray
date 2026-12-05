@@ -1,23 +1,27 @@
 ﻿using AutoCareDiray.Service.Dialog;
 using AutoCareDiray.Service.Navigation;
+using AutoCareDiray.Service.PDF;
 using AutoCareDiray.Service.PhotoPicker;
 using AutoCareDiray.Shared.Data;
 using AutoCareDiray.Shared.Interface;
+using AutoCareDiray.Shared.Models.ExpenseModel;
 using AutoCareDiray.Shared.Models.Validation;
-using AutoCareDiray.Service.PDF;
 using AutoCareDiray.Shared.Service.Data;
 using AutoCareDiray.Shared.Service.ValidationService;
+using AutoCareDiray.Shared.ViewModels.JournalEventViewModel;
 using AutoCareDiray.Shared.ViewModels.RepairViewModel;
 using AutoCareDiray.Shared.ViewModels.VehicleViewModel;
+using AutoCareDiray.View.ExpenseView;
+using AutoCareDiray.View.JournalEventView;
 using AutoCareDiray.View.RepairView;
 using AutoCareDiray.View.VehicleView;
 using CommunityToolkit.Maui;
+using Microcharts.Maui;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection; // Добавьте эту строку
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.Platform;
-using QuestPDF.Infrastructure;
 
 
 namespace AutoCareDiray
@@ -33,6 +37,7 @@ namespace AutoCareDiray
             builder
                 .UseMauiApp<App>()
                  .UseMauiCommunityToolkit()
+                 .UseMicrocharts()
                  .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -40,9 +45,15 @@ namespace AutoCareDiray
 
                     fonts.AddFont("Rubik-Regular.ttf", "RubikRegular");
                     fonts.AddFont("Rubik-Bold.ttf", "RubikBold");
+
+                    fonts.AddFont("Montserrat-Regular.ttf", "MontserratRegular");
+                    fonts.AddFont("Montserrat-Medium.ttf", "MontserratMedium");
+                    fonts.AddFont("Montserrat-Bold.ttf", "MontserratBold");
+                    fonts.AddFont("Montserrat-Light.ttf", "MontserratLight");
+                    fonts.AddFont("Montserrat-Italic.ttf", "MontserratItalic");
                 });
 
-            QuestPDF.Settings.License = LicenseType.Community;
+          
 
             #endregion
 
@@ -89,7 +100,9 @@ namespace AutoCareDiray
 
             #region Sqlite
 
-            var DbPath = Path.Combine(FileSystem.AppDataDirectory, "auto_care_diray.db");
+            var DbPath = Path.Combine(FileSystem.AppDataDirectory, "acd.db");
+
+
             builder.Services.AddDbContext<AppDBContex>(options =>
             {
                 options.UseSqlite($"Data Source={DbPath}");
@@ -128,20 +141,16 @@ namespace AutoCareDiray
             builder.Services.AddSingleton<INavigationService,NavigationService>();
             builder.Services.AddTransient<IPhotoPicker,PhotoPicker>();
             builder.Services.AddTransient<IPdfService,PdfService>();
+            builder.Services.AddTransient<IPreferencesService,AutoCareDiray.Service.PreferencesService.PreferencesService>();
+            builder.Services.AddTransient<IUnitService, AutoCareDiray.Service.UnitService.UnitService>();
+            builder.Services.AddTransient<IMainThreadService, AutoCareDiray.Service.MainThreadService.MainThreadService>();
 
-            //builder.Services.AddTransient<UserValidation>();
-            //builder.Services.AddTransient<RecoverValidation>();
+
             builder.Services.AddTransient<VehicleValidation>();
             builder.Services.AddTransient<RepairValidation>();
+            builder.Services.AddTransient<RefillValidation>();
 
-            //builder.Services.AddTransient<AuthorizationPage>();
-            //builder.Services.AddTransient<AuthorizationViewModel>();
-            //builder.Services.AddTransient<RegistrationPage>();
-            //builder.Services.AddTransient<RegistrationViewModel>();
-            //builder.Services.AddTransient<RecoverPasswordView>();
-            //builder.Services.AddTransient<RecoverPasswordViewModels>();
-            //builder.Services.AddTransient<UserSettingsViewModal>();
-            //builder.Services.AddTransient<UserSettingsPage>();
+
 
             builder.Services.AddTransient<ListVehicleView>();
             builder.Services.AddTransient<ListVehicleViewModel>();
@@ -150,9 +159,24 @@ namespace AutoCareDiray
             builder.Services.AddTransient<CreateVehicleView>();
             builder.Services.AddTransient<CreateVehicleViewModel>();
 
+            builder.Services.AddTransient<JournalEventView>();
+            builder.Services.AddTransient<JournalEventViewModel>();
 
-            builder.Services.AddTransient<ListRepairView>();
-            builder.Services.AddTransient<ListRepairViewModel>();
+            builder.Services.AddTransient<GraphicsView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.GraphsViewModel.GraphsViewModel>();
+
+            builder.Services.AddTransient<AutoCareDiray.View.RefillView.CreateRefillView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.RefillViewModel.CreateRefillViewModel>();
+            builder.Services.AddTransient<AutoCareDiray.View.RefillView.CardRefillView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.RefillViewModel.CardRefillViewModel>();
+
+            builder.Services.AddTransient<AutoCareDiray.View.SettingsView.SettingsView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.SettingsViewModel.SettingsViewModel>();
+
+            builder.Services.AddTransient<CreateExpenseView>();
+            builder.Services.AddTransient<AutoCareDiray.Shared.ViewModels.ExpenseViewModel.CreateExpenseViewModel>();
+
+
             builder.Services.AddTransient<CreateRepairView>();
             builder.Services.AddTransient<CreateRepairViewModel>();
             builder.Services.AddTransient<CardRepairView>();

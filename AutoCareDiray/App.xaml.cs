@@ -12,14 +12,8 @@ namespace AutoCareDiray
             _dataService = dataService;
             InitializeComponent();
             Application.Current.UserAppTheme = AppTheme.Light;
-            // 🔍 Выводим точный путь, куда MAUI сохраняет файлы
-            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "vehicles.db");
-            Debug.WriteLine($"🗄️ Путь к БД приложения: {dbPath}");
-
-            // Проверка: существует ли файл?
-            Debug.WriteLine($"✅ Файл существует: {File.Exists(dbPath)}");
         }
-        
+
 
         //public void SetTheme(AppTheme theme)
         //{
@@ -42,26 +36,11 @@ namespace AutoCareDiray
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
+            // 1. Сначала создаём/мигрируем БД — до того, как хоть одна страница обратится к SQLite
+            _dataService.InitializeDatabase();
+
+            // 2. Только потом создаём AppShell и окно
             var window = new Window(new AppShell());
-
-            window.Created += async (s, e) =>
-            {
-
-                //bool check = Preferences.Get("is_login", false);
-                //if (check)
-                //{
-                //    await Shell.Current.GoToAsync("//Main");
-                //}
-                //else
-                //{
-                //    await Shell.Current.GoToAsync("//AuthorizationPage");
-                //}
-
-
-                _dataService.InitializeDatabase();
-                await Shell.Current.GoToAsync("//ListVehicle");
-            };
-            
             return window;
         }
     }

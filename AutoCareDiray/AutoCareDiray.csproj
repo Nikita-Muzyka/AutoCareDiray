@@ -1,8 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
 		<!-- <TargetFrameworks>$(TargetFrameworks);net9.0-tizen</TargetFrameworks> -->
 
@@ -19,6 +19,7 @@
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<!--<UseMaterial3>true</UseMaterial3>-->
 
 		<!-- Display name -->
 		<ApplicationTitle>AutoCareDiray</ApplicationTitle>
@@ -74,30 +75,24 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="CommunityToolkit.Maui" Version="12.3.0" />
-		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.13">
+		<PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="Microcharts.Maui" Version="2.0.0.3" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.13" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.13">
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.120" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.10" />
-		<PackageReference Include="QuestPDF" Version="2023.12.3" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.120" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\AutoCareDiray.Shared\AutoCareDiray.Shared.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <MauiFont Update="Resources\Fonts\Rubik-Black.ttf">
-	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-	  </MauiFont>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -107,28 +102,37 @@
 	  <MauiXaml Update="Resources\Styles\ColorsCustomLight.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Resources\Styles\StylesCustomStandart.xaml">
+	  <MauiXaml Update="Resources\Styles\Controls.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Resources\Styles\StylesCustom\Authorization\AuthorizationStyle.xaml">
+	  <MauiXaml Update="Resources\Styles\Journal\JournalStyle.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Resources\Styles\StylesCustom\VehicleView\VehicleViewStyle.xaml">
+	  <MauiXaml Update="Resources\Styles\Typography.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Service\PopUp\ConfirmationPopUp.xaml">
+	  <MauiXaml Update="Resources\Styles\Vehicle\CardVehicle.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Service\PopUp\InformationPopUp.xaml">
+	  <MauiXaml Update="Service\Dialog\PopUp\ConfirmationPopUp.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="View\Authorization\AuthorizationPage.xaml">
+	  <MauiXaml Update="Service\Dialog\PopUp\InformationPopUp.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="View\Authorization\RecoverPasswordView.xaml">
+	  <MauiXaml Update="View\GraphsView\GraphsView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="View\Authorization\RegistrationPage.xaml">
+	  <MauiXaml Update="View\JournalEventView\JournalEventView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="View\RefillView\CardRefillView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="View\RefillView\CreateRefillView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="View\RegulaExpenseView\CreateExpenseView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\RepairView\CardRepairView.xaml">
@@ -137,7 +141,7 @@
 	  <MauiXaml Update="View\RepairView\CreateRepairView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="View\RepairView\ListRepairView.xaml">
+	  <MauiXaml Update="View\SettingsView\SettingsView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\VehicleView\CardVehicleView.xaml">
@@ -149,22 +153,18 @@
 	  <MauiXaml Update="View\VehicleView\ListVehicleView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="View\MainPage\UserSettingsPage.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="View\RegulaExpenseView\CreateExpenseView.xaml.cs">
+	    <DependentUpon>CreateExpenseView.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="View\VehicleView\CreateVehicleView.xaml.cs">
 	    <DependentUpon>CreateVehicleView.xaml</DependentUpon>
 	  </Compile>
 	  <Compile Update="View\VehicleView\ListVehicleView.xaml.cs">
 	    <DependentUpon>ListVehicleView.xaml</DependentUpon>
 	  </Compile>
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Controls\CustomTabBar\" />
 	</ItemGroup>
 
 </Project>

@@ -1,4 +1,8 @@
-﻿using AutoCareDiray.Shared.Models.RepairModel;
+﻿using AutoCareDiray.Shared.Models.ExpenseModel;
+using AutoCareDiray.Shared.Models.Notes;
+using AutoCareDiray.Shared.Models.RefillModel;
+using AutoCareDiray.Shared.Models.RepairModel;
+using AutoCareDiray.Shared.Models.SettignsModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -14,23 +18,48 @@ namespace AutoCareDiray.Shared.Models.VehicleModel
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
-        public string? PhotoVehicle { get; set; }
+
         public string? NameVehicle { get; set; }
-        public DateTime YearCreate { get; set; } = new DateTime(1970, 1, 1);
-        public DateTime YearPurchase { get; set; } = new DateTime(1970, 1, 1);
         public string? VinCode { get; set; } //вин код
         public string? StateNumber { get; set; } //нормер гос
         public string? TransmissionType { get; set; } //тип трансмиссии
         public string? WarningRepair { get; set; }    //Кол-во предупреждений по машине
-
+        [Required]
+        public string UnitDistance { get; set; } //какая величина растояния у авто
+        [Required]
+        public string UnitVolume { get; set; } //какая величина авто
         [Required]
         public string? VehicleType { get; set; }
+
+        public DateTime YearPurchase { get; set; } = new DateTime(1970, 1, 1);
+
+
         [Required]
-        public int Mileage { get; set; } = 0;
+        public double FuelTank { get; set; }    //бак авто
+        public double VolumeLiters { get; set; } // кол-во литров в баке
+        [Required]
+        public double Mileage { get; set; } = 0;
 
-        public List<Repair>? Repairs { get; set; } = new();
-        public List<RepairType>? RepairTypes { get; set; } = new();
+        public List<Repair> Repairs { get; set; } = new();
+        public List<VehicleNotes> Notes { get; set; } = new();
+        public List<Refill> Refills { get; set; } = new();
+        public List<RepairType> RepairTypes { get; set; } = new();
+        public List<RegularExpense> RegularExpenses { get; set; } = new();
 
+
+        private string photoVehicle;
+        public string? PhotoVehicle
+        {
+            get => photoVehicle;
+            set
+            {
+                if (photoVehicle != value)
+                {
+                    photoVehicle = value;
+                    OnPropertyChanged();
+                }
+            }
+        } //Путь к фото авто
 
         private string? _pdfFile;
         public string? PdfFile 
@@ -60,27 +89,32 @@ namespace AutoCareDiray.Shared.Models.VehicleModel
             }
         } //по нему выбирается цвет индикатора авто в lIst
 
+
+        [NotMapped]
+        public string DisplayMileage => $"{Mileage:N0} {UnitDistance}";
+
+
         public Vehicle() { }
 
         public Vehicle(string name,
-            DateTime yearCreate, 
             DateTime yearPurchase,
             string vinCode,
             string stateNumber,
             string transmissionType, 
             string vehicleType,
-            int mileage,
-            List<RepairType> repairTypes) 
+            double mileage,double fuelTank,
+            string uDist,string uVolume) 
         {
             NameVehicle = name;
-            YearCreate = yearCreate;
             YearPurchase = yearPurchase;
             VinCode = vinCode;
             StateNumber = stateNumber;
             TransmissionType = transmissionType;
             VehicleType = vehicleType;
             Mileage = mileage;
-            RepairTypes = repairTypes;
+            FuelTank = fuelTank;
+            UnitDistance = uDist;
+            UnitVolume = uVolume;
         }
 
 

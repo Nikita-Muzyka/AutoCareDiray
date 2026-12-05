@@ -1,3 +1,5 @@
+using AutoCareDiray.Shared.Extensions.RepairEx;
+using AutoCareDiray.Shared.Models.RepairModel;
 using AutoCareDiray.Shared.Models.VehicleModel;
 using AutoCareDiray.Shared.ViewModels.RepairViewModel;
 namespace AutoCareDiray.View.RepairView;
@@ -22,6 +24,7 @@ public partial class CreateRepairView : ContentPage, IQueryAttributable
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
     }
 	protected override void OnDisappearing() 
 	{ 
@@ -32,4 +35,5 @@ public partial class CreateRepairView : ContentPage, IQueryAttributable
             vm.OffEventCommand.Execute(null);
         }
     }
+
 }

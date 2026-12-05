@@ -15,21 +15,22 @@ namespace AutoCareDiray.Shared.Models.RepairModel
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
-        public int CurrentMileage { get; set; }
+        public double CurrentMileage { get; set; }
         public DateTime DateRepair { get; set; }
-        public string? SpareParts { get; set; }
-        public int Cost { get; set; } = default;
+        public List<SparePart>? SpareParts { get; set; }
+        public decimal Cost { get; set; } = default;
         public string? Description { get; set; }
         public string? ServiceName { get; set; }
         public string? CommentMechanic { get; set; }
         public string? Job { get; set; }
+        public string CurrentCurrencySing {  get; set; }
         public List<string>? Photos { get; set; }
 
         public string? ProgressPercentMileage
         {
             get
             {
-                return $"Износ по пробегу {Math.Round(ProgressMileage,1) * 100} %";
+                return $"Износ по пробегу {Math.Round(ProgressMileage, 1) * 100} %";
             }
         }
         public string? ProgressPercentMonth

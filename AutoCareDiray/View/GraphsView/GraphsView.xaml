@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoCareDiray.View.GraphsView.GraphsView"
+             xmlns:microcharts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+             xmlns:vm="clr-namespace:AutoCareDiray.Shared.ViewModels.GraphsViewModel;assembly=AutoCareDiray.Shared"
+             xmlns:local="clr-namespace:AutoCareDiray.View.GraphsView"
+             Title="Аналитика">
+
+    <ContentPage.Resources>
+        <local:HexToColorConverter x:Key="HexToColor" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="15,15,15,30">
+
+            <!-- ==================================================== -->
+            <!-- 1. ФИЛЬТРЫ: АВТОМОБИЛЬ, ПЕРИОД, ТИП ОТЧЁТА           -->
+            <!-- ==================================================== -->
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="Автомобиль" FontSize="12" TextColor="Gray"/>
+                            <Picker ItemsSource="{Binding Vehicles}"
+                                    SelectedItem="{Binding SelectedVehicle}"
+                                    ItemDisplayBinding="{Binding NameVehicle}"
+                                    Title="Выберите авто"
+                                    TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                                    FontSize="15"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Период" FontSize="12" TextColor="Gray"/>
+                            <Picker ItemsSource="{Binding Periods}"
+                                    SelectedItem="{Binding SelectedPeriod}"
+                                    Title="Период"
+                                    TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                                    FontSize="15"/>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Что показать на графике" FontSize="12" TextColor="Gray"/>
+                        <Picker ItemsSource="{Binding ReportTypes}"
+                                SelectedItem="{Binding SelectedReportType}"
+                                Title="Выберите отчёт"
+                                TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                                FontSize="15"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding IsCategoryTogglesVisible}">
+                        <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
+                        <Label Text="Учитывать в расчёте:" FontSize="12" TextColor="Gray"/>
+
+                        <Grid ColumnDefinitions="*, *, *" ColumnSpacing="5">
+                            <HorizontalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding IncludeRefills}" Color="#D99B26"/>
+                                <Label Text="Топливо" FontSize="13" VerticalOptions="Center"
+                                       Style="{DynamicResource LabelCustomMain}"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding IncludeRepairs}" Color="#E57373"/>
+                                <Label Text="Ремонты" FontSize="13" VerticalOptions="Center"
+                                       Style="{DynamicResource LabelCustomMain}"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
+                                <CheckBox IsChecked="{Binding IncludeExpenses}" Color="#64B5F6"/>
+                                <Label Text="Прочее" FontSize="13" VerticalOptions="Center"
+                                       Style="{DynamicResource LabelCustomMain}"/>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ==================================================== -->
+            <!-- 2. ИТОГОВАЯ КАРТОЧКА: ВСЕ ВАЛЮТЫ И ЕДИНИЦЫ СРАЗУ     -->
+            <!-- ==================================================== -->
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="{Binding PeriodSummaryTitle}"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если записей нет -->
+                    <Label Text="0"
+                           IsVisible="{Binding HasNoData}"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           Style="{DynamicResource LabelCustomMain}"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если валюта одна — показываем её крупно по центру -->
+                    <Label Text="{Binding SingleCurrencyTotalText}"
+                           IsVisible="{Binding IsSingleCurrency}"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           Style="{DynamicResource LabelCustomMain}"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если валют 2, 3 или 10+ — все показываются сразу в сетке с переносом -->
+                    <FlexLayout BindableLayout.ItemsSource="{Binding CurrencyTotals}"
+                                IsVisible="{Binding HasMultipleCurrencies}"
+                                Wrap="Wrap"
+                                JustifyContent="Center"
+                                AlignItems="Center">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CurrencyAmountItem">
+                                <Border Padding="12,8"
+                                        Margin="4"
+                                        StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="1"
+                                        Stroke="#33808080"
+                                        BackgroundColor="#12808080">
+                                    <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                                        <Label Text="{Binding FormattedAmount}"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               Style="{DynamicResource LabelCustomMain}"
+                                               HorizontalOptions="Center"/>
+                                        <Label Text="{Binding RecordsText}"
+                                               FontSize="11"
+                                               TextColor="Gray"
+                                               HorizontalOptions="Center"/>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Label Text="{Binding RecordsCountText}"
+                           FontSize="12"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Сводка по объёму (л / gal) и пробегу (км / mi) без перевода -->
+                    <VerticalStackLayout Spacing="2"
+                                         HorizontalOptions="Center"
+                                         IsVisible="{Binding HasUnitsSummary}">
+                        <Label Text="{Binding FormattedVolumeSummary}"
+                               IsVisible="{Binding HasVolumeSummary}"
+                               FontSize="12"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding FormattedDistanceSummary}"
+                               IsVisible="{Binding HasDistanceSummary}"
+                               FontSize="12"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
+
+                    <!-- Разбивка по 3 направлениям (все валюты столбиком в каждой колонке) -->
+                    <Grid ColumnDefinitions="*, *, *" ColumnSpacing="8">
+
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="4">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeRefills}" Value="False">
+                                    <Setter Property="Opacity" Value="0.35"/>
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="⛽ Топливо" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedFuelSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#D99B26"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="4">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeRepairs}" Value="False">
+                                    <Setter Property="Opacity" Value="0.35"/>
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="🛠 Ремонты" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedRepairSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#E57373"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeExpenses}" Value="False">
+                                    <Setter Property="Opacity" Value="0.35"/>
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="🧾 Прочее" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedExpenseSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#64B5F6"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ==================================================== -->
+            <!-- 3. ГРАФИКИ: ПО ОДНОЙ КАРТОЧКЕ НА КАЖДУЮ ВАЛЮТУ       -->
+            <!-- ==================================================== -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrencyCharts}"
+                                 IsVisible="{Binding HasChartData}"
+                                 Spacing="15">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CurrencyChartBlock">
+                        <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
+                            <VerticalStackLayout Spacing="12">
+
+                                <!-- Заголовок + итог по этой валюте -->
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="{Binding HeaderTitle}"
+                                           Style="{DynamicResource LabelCustomMain}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center"/>
+                                    <Label Text="{Binding TotalText}"
+                                           FontSize="13"
+                                           TextColor="Gray"
+                                           HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
+
+                                <!-- График конкретной валюты -->
+                                <microcharts:ChartView Chart="{Binding Chart}"
+                                                       HeightRequest="220"
+                                                       BackgroundColor="Transparent"/>
+
+                                <!-- Легенда конкретной валюты -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding LegendItems}"
+                                                     Spacing="8"
+                                                     Margin="0,5,0,0">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChartLegendItem">
+                                            <Grid ColumnDefinitions="18, *, Auto, Auto" ColumnSpacing="8">
+                                                <Border Grid.Column="0"
+                                                        WidthRequest="12" HeightRequest="12"
+                                                        StrokeThickness="0"
+                                                        StrokeShape="RoundRectangle 6"
+                                                        BackgroundColor="{Binding ColorHex, Converter={StaticResource HexToColor}}"
+                                                        VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="1"
+                                                       Text="{Binding Title}"
+                                                       Style="{DynamicResource LabelCustomMain}"
+                                                       FontSize="14"
+                                                       LineBreakMode="TailTruncation"
+                                                       VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding PercentText}"
+                                                       FontSize="13"
+                                                       TextColor="Gray"
+                                                       VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="3"
+                                                       Text="{Binding FormattedAmount}"
+                                                       Style="{DynamicResource LabelCustomMain}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       VerticalOptions="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Заглушка, если данных нет -->
+            <Border Style="{DynamicResource BorderForEntryCard}"
+                    Padding="15,30"
+                    IsVisible="{Binding HasNoData}">
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Label Text="📉" FontSize="36" HorizontalOptions="Center"/>
+                    <Label Text="Нет расходов за выбранный период"
+                           FontSize="14" TextColor="Gray" HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

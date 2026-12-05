@@ -17,7 +17,7 @@ namespace AutoCareDiray.Shared.Data
             // ✅ Путь к БД: используем тот же, что и в приложении
             var dbPath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "vehiclesApp.db");
+                "ACDApp.db");
 
             optionsBuilder.UseSqlite($"Data Source={dbPath}");
 
