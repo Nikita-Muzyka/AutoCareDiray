@@ -21,7 +21,8 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
 {
     public partial class GraphsViewModel : BaseViewModel
     {
-        private static readonly CultureInfo RuCulture = new("ru-RU");
+        internal static readonly CultureInfo RuCulture = new("ru-RU");
+        private readonly IPreferencesService _preferencesService;
 
         private const string PeriodAllTime = "За всё время";
         private const string PeriodLast6Months = "За 6 месяцев";
@@ -36,7 +37,6 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
         private Vehicle? _currentFullVehicleData;
         private bool _isUpdatingFilters;
 
-        // Палитра (Hex храним строкой, чтобы легко рисовать и в SkiaSharp, и в XAML-легенде)
         private readonly string[] _paletteHex =
         {
             "#D99B26", // Золотой (Топливо)
@@ -52,7 +52,8 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
         // --- КОЛЛЕКЦИИ ---
         public ObservableCollection<Vehicle> Vehicles { get; } = new();
         public ObservableCollection<string> Periods { get; } = new();
-        public ObservableCollection<ChartLegendItem> LegendItems { get; } = new();
+        public ObservableCollection<CurrencyAmountItem> CurrencyTotals { get; } = new();
+        public ObservableCollection<CurrencyChartBlock> CurrencyCharts { get; } = new();
 
         public ObservableCollection<string> ReportTypes { get; } = new()
         {
@@ -68,33 +69,43 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
         [ObservableProperty] private string _selectedReportType;
         [ObservableProperty] private string? _selectedPeriod;
 
-        // Чекбоксы: что именно включить в общие графики и итоговую сумму
         [ObservableProperty] private bool _includeRefills = true;
         [ObservableProperty] private bool _includeRepairs = true;
         [ObservableProperty] private bool _includeExpenses = true;
         [ObservableProperty] private bool _isCategoryTogglesVisible = true;
 
-        // --- ГРАФИК И ИТОГИ ---
-        [ObservableProperty] private Chart? _currentChart;
-        [ObservableProperty] private bool _hasChartData;
+        // --- ИТОГИ, ВАЛЮТЫ И ЕДИНИЦЫ ---
         [ObservableProperty] private string _periodSummaryTitle = $"Потрачено за {DateTime.Now.Year} год";
-        [ObservableProperty] private string _formattedTotalSpent = "0 ₽";
-        [ObservableProperty] private string _formattedFuelSpent = "0 ₽";
-        [ObservableProperty] private string _formattedRepairSpent = "0 ₽";
-        [ObservableProperty] private string _formattedExpenseSpent = "0 ₽";
-        [ObservableProperty] private string _recordsCountText = "Записей: 0";
+        [ObservableProperty] private string _recordsCountText = "Операций за период: 0";
+
+        [ObservableProperty] private string _singleCurrencyTotalText = "0";
+        [ObservableProperty] private bool _isSingleCurrency;
+        [ObservableProperty] private bool _hasMultipleCurrencies;
+        [ObservableProperty] private bool _hasChartData;
+        [ObservableProperty] private bool _hasNoData = true;
+
+        [ObservableProperty] private string _formattedFuelSpent = "—";
+        [ObservableProperty] private string _formattedRepairSpent = "—";
+        [ObservableProperty] private string _formattedExpenseSpent = "—";
+
+        [ObservableProperty] private string _formattedVolumeSummary = string.Empty;
+        [ObservableProperty] private string _formattedDistanceSummary = string.Empty;
+        [ObservableProperty] private bool _hasVolumeSummary;
+        [ObservableProperty] private bool _hasDistanceSummary;
+        [ObservableProperty] private bool _hasUnitsSummary;
 
         public GraphsViewModel(
             IDialogService dialog,
             IDataService data,
             INavigationService navigate,
-            IMainThreadService mainThread)
+            IMainThreadService mainThread,
+            IPreferencesService pref)
             : base(dialog, data, navigate)
         {
             _selectedReportType = ReportTypes[0];
+            _preferencesService = pref;
         }
 
-        // Вызывается из OnAppearing в GraphsView.xaml.cs
         [RelayCommand]
         public async Task InitializeAsync()
         {
@@ -116,8 +127,14 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                         ? Vehicles.FirstOrDefault(v => v.Id == previousVehicleId.Value) ?? Vehicles.First()
                         : Vehicles.First();
 
-                    SelectedVehicle = target;
-                    await LoadFullVehicleAsync(target.Id);
+                    if (SelectedVehicle?.Id == target.Id)
+                    {
+                        await LoadFullVehicleAsync(target.Id);
+                    }
+                    else
+                    {
+                        SelectedVehicle = target;
+                    }
                 }
             }
         }
@@ -155,7 +172,7 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
             if (!_isUpdatingFilters) RefreshAnalytics();
         }
 
-        // --- ЗАГРУЗКА ДАННЫХ МАШИНЫ И ПОСТРОЕНИЕ ПЕРИОДОВ ---
+        // --- ЗАГРУЗКА ДАННЫХ И ПЕРИОДОВ ---
         private async Task LoadFullVehicleAsync(int vehicleId)
         {
             var result = await _dataService.GetFullVehicleAsync(vehicleId, CancellationToken.None);
@@ -176,26 +193,19 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 var years = new HashSet<int> { currentYear };
 
                 if (_currentFullVehicleData?.Refills != null)
-                {
                     foreach (var r in _currentFullVehicleData.Refills) years.Add(r.DateRefill.Year);
-                }
+
                 if (_currentFullVehicleData?.Repairs != null)
-                {
                     foreach (var r in _currentFullVehicleData.Repairs) years.Add(r.DateRepair.Year);
-                }
+
                 if (_currentFullVehicleData?.RegularExpenses != null)
-                {
                     foreach (var e in _currentFullVehicleData.RegularExpenses) years.Add(e.DateExpense.Year);
-                }
 
                 string? previousPeriod = SelectedPeriod;
                 Periods.Clear();
 
-                // Сначала все годы от нового к старому ("2026 год", "2025 год"...)
                 foreach (var year in years.OrderByDescending(y => y))
-                {
                     Periods.Add($"{year} год");
-                }
 
                 Periods.Add(PeriodThisMonth);
                 Periods.Add(PeriodLast6Months);
@@ -212,7 +222,6 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
             }
         }
 
-        // --- ФИЛЬТРАЦИЯ ПО ПЕРИОДУ И ПЕРЕСЧЁТ ---
         private bool IsInSelectedPeriod(DateTime date)
         {
             if (string.IsNullOrWhiteSpace(SelectedPeriod) || SelectedPeriod == PeriodAllTime)
@@ -226,7 +235,6 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
             if (SelectedPeriod == PeriodLast6Months)
                 return date >= now.AddMonths(-6).Date;
 
-            // Формат "2026 год"
             var yearPart = SelectedPeriod.Split(' ')[0];
             if (int.TryParse(yearPart, out int targetYear))
                 return date.Year == targetYear;
@@ -234,6 +242,12 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
             return true;
         }
 
+        private string ResolveCurrency(string? sign) =>
+            !string.IsNullOrWhiteSpace(sign)
+                ? sign.Trim()
+                : _preferencesService.GetDefaultMoneySign();
+
+        // --- ОСНОВНОЙ ПЕРЕСЧЁТ (МУЛЬТИВАЛЮТНЫЙ, БЕЗ КОНВЕРТАЦИИ) ---
         private void RefreshAnalytics()
         {
             if (_currentFullVehicleData == null) return;
@@ -250,16 +264,6 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 .Where(e => IsInSelectedPeriod(e.DateExpense))
                 .ToList();
 
-            // Суммы по каждому направлению за выбранный период
-            decimal fuelSum = refills.Sum(r => r.Cost);
-            decimal repairSum = repairs.Sum(r => r.Cost);
-            decimal expenseSum = expenses.Sum(e => e.Cost);
-
-            FormattedFuelSpent = FormatMoney(fuelSum);
-            FormattedRepairSpent = FormatMoney(repairSum);
-            FormattedExpenseSpent = FormatMoney(expenseSum);
-
-            // Заголовок карточки ("Потрачено за 2026 год", "Потрачено за всё время" и т.д.)
             PeriodSummaryTitle = SelectedPeriod switch
             {
                 PeriodAllTime => "Потрачено за всё время",
@@ -268,133 +272,211 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 _ => $"Потрачено за {SelectedPeriod}"
             };
 
-            // Итоговая сумма и счётчик зависят от выбранного отчёта и активных чекбоксов
-            decimal displayedTotal;
-            int displayedCount;
+            string fallbackCurrency = _preferencesService.GetDefaultMoneySign();
+
+            // Разбивка по 3 направлениям в нижней части карточки — всегда показывает все валюты периода столбиком
+            FormattedFuelSpent = MultiUnitFormatter.FormatCurrenciesMultiline(
+                refills.Select(r => (r.Cost, r.CurrentCurrencySing)), fallbackCurrency);
+
+            FormattedRepairSpent = MultiUnitFormatter.FormatCurrenciesMultiline(
+                repairs.Select(r => (r.Cost, r.CurrentCurrencySing)), fallbackCurrency);
+
+            FormattedExpenseSpent = MultiUnitFormatter.FormatCurrenciesMultiline(
+                expenses.Select(e => (e.Cost, e.CurrentCurrencySing)), fallbackCurrency);
+
+            // Определяем, какие записи участвуют в текущем отчёте
+            List<Refill> activeRefills;
+            List<Repair> activeRepairs;
+            List<RegularExpense> activeExpenses;
 
             switch (SelectedReportType)
             {
                 case ReportFuelMonthly:
-                    displayedTotal = fuelSum;
-                    displayedCount = refills.Count;
-                    GenerateFuelMonthlyChart(refills);
+                    activeRefills = refills;
+                    activeRepairs = new();
+                    activeExpenses = new();
                     break;
 
                 case ReportRepairs:
-                    displayedTotal = repairSum;
-                    displayedCount = repairs.Count;
-                    GenerateRepairsChart(repairs);
+                    activeRefills = new();
+                    activeRepairs = repairs;
+                    activeExpenses = new();
                     break;
 
                 case ReportExpenses:
-                    displayedTotal = expenseSum;
-                    displayedCount = expenses.Count;
-                    GenerateExpensesChart(expenses);
+                    activeRefills = new();
+                    activeRepairs = new();
+                    activeExpenses = expenses;
                     break;
+
+                default: // ReportOverview и ReportMonthlyAll
+                    activeRefills = IncludeRefills ? refills : new();
+                    activeRepairs = IncludeRepairs ? repairs : new();
+                    activeExpenses = IncludeExpenses ? expenses : new();
+                    break;
+            }
+
+            int totalOperations = activeRefills.Count + activeRepairs.Count + activeExpenses.Count;
+            RecordsCountText = $"Операций за период: {totalOperations}";
+
+            // 1. Группируем все валюты (1, 2 или 10+) без перевода
+            var allEntries = activeRefills.Select(r => (r.Cost, Currency: ResolveCurrency(r.CurrentCurrencySing)))
+                .Concat(activeRepairs.Select(r => (r.Cost, Currency: ResolveCurrency(r.CurrentCurrencySing))))
+                .Concat(activeExpenses.Select(e => (e.Cost, Currency: ResolveCurrency(e.CurrentCurrencySing))))
+                .Where(x => x.Cost > 0)
+                .ToList();
+
+            var groupedTotals = allEntries
+                .GroupBy(x => x.Currency)
+                .Select(g => new CurrencyAmountItem
+                {
+                    CurrencySign = g.Key,
+                    Amount = g.Sum(x => x.Cost),
+                    RecordsCount = g.Count()
+                })
+                .OrderByDescending(x => x.RecordsCount)
+                .ThenByDescending(x => x.Amount)
+                .ToList();
+
+            CurrencyTotals.Clear();
+            foreach (var item in groupedTotals)
+                CurrencyTotals.Add(item);
+
+            IsSingleCurrency = groupedTotals.Count == 1;
+            HasMultipleCurrencies = groupedTotals.Count > 1;
+            SingleCurrencyTotalText = groupedTotals.Count == 1
+                ? groupedTotals[0].FormattedAmount
+                : "0";
+
+            // 2. Сводка по объёму (л / gal) и пробегу (км / mi) без перевода
+            UpdateUnitsSummary(activeRefills, activeRepairs);
+
+            // 3. Отдельный график + легенда для каждой встретившейся валюты
+            CurrencyCharts.Clear();
+            foreach (var currencyGroup in groupedTotals)
+            {
+                string sign = currencyGroup.CurrencySign;
+
+                var cRefills = activeRefills.Where(r => ResolveCurrency(r.CurrentCurrencySing) == sign).ToList();
+                var cRepairs = activeRepairs.Where(r => ResolveCurrency(r.CurrentCurrencySing) == sign).ToList();
+                var cExpenses = activeExpenses.Where(e => ResolveCurrency(e.CurrentCurrencySing) == sign).ToList();
+
+                var (chart, legend) = BuildChartForCurrency(cRefills, cRepairs, cExpenses, sign);
+
+                if (chart != null)
+                {
+                    CurrencyCharts.Add(new CurrencyChartBlock
+                    {
+                        CurrencySign = sign,
+                        HeaderTitle = groupedTotals.Count > 1
+                            ? $"{SelectedReportType} ({sign})"
+                            : SelectedReportType,
+                        TotalText = $"Итого: {currencyGroup.FormattedAmount}",
+                        Chart = chart,
+                        LegendItems = legend
+                    });
+                }
+            }
+
+            HasChartData = CurrencyCharts.Count > 0;
+            HasNoData = !HasChartData;
+        }
+
+        private void UpdateUnitsSummary(List<Refill> refills, List<Repair> repairs)
+        {
+            string fallbackVolume = _currentFullVehicleData?.UnitVolume ?? "л";
+            string fallbackDistance = _currentFullVehicleData?.UnitDistance ?? "км";
+
+            // Если позже добавишь UnitVolume прямо в модель Refill — замени fallbackVolume на r.UnitVolume
+            string volumeText = MultiUnitFormatter.FormatUnitsSimultaneously(
+                refills.Select(r => (r.VolumeLiters, (string?)fallbackVolume)),
+                fallbackVolume,
+                "N1");
+
+            // Если позже добавишь UnitDistance в Refill/Repair — подставь его вместо fallbackDistance,
+            // тогда км и mi посчитаются раздельно и выведутся рядом ("1 200 км • 350 mi")
+            var distanceRecords = refills.Select(r => (Mileage: r.Mileage, Unit: fallbackDistance))
+                .Concat(repairs.Select(r => (Mileage: r.CurrentMileage, Unit: fallbackDistance)))
+                .Where(x => x.Mileage > 0)
+                .GroupBy(x => x.Unit)
+                .Select(g => (Value: g.Count() >= 2 ? g.Max(x => x.Mileage) - g.Min(x => x.Mileage) : 0, Unit: g.Key))
+                .Where(x => x.Value > 0)
+                .ToList();
+
+            string distanceText = MultiUnitFormatter.FormatUnitsSimultaneously(
+                distanceRecords.Select(x => (x.Value, (string?)x.Unit)),
+                fallbackDistance,
+                "N0");
+
+            FormattedVolumeSummary = string.IsNullOrEmpty(volumeText) ? string.Empty : $"Топливо: {volumeText}";
+            FormattedDistanceSummary = string.IsNullOrEmpty(distanceText) ? string.Empty : $"Пробег за период: {distanceText}";
+
+            HasVolumeSummary = !string.IsNullOrEmpty(FormattedVolumeSummary);
+            HasDistanceSummary = !string.IsNullOrEmpty(FormattedDistanceSummary);
+            HasUnitsSummary = HasVolumeSummary || HasDistanceSummary;
+        }
+
+        // --- ПОСТРОЕНИЕ ГРАФИКА ДЛЯ КОНКРЕТНОЙ ВАЛЮТЫ ---
+        private (Chart? Chart, List<ChartLegendItem> Legend) BuildChartForCurrency(
+            List<Refill> refills,
+            List<Repair> repairs,
+            List<RegularExpense> expenses,
+            string currencySign)
+        {
+            switch (SelectedReportType)
+            {
+                case ReportFuelMonthly:
+                    var fuelData = refills.Select(r => (Date: r.DateRefill, r.Cost)).ToList();
+                    return BuildMonthlyBarChart(fuelData, _paletteHex[0], currencySign);
+
+                case ReportRepairs:
+                    var repairGroups = repairs
+                        .Where(r => r.Cost > 0)
+                        .GroupBy(r => r.RepairType?.TitleRepair ?? "Прочий ремонт")
+                        .Select(g => (Label: g.Key, Value: g.Sum(x => x.Cost)))
+                        .OrderByDescending(x => x.Value)
+                        .Select((x, i) => (x.Label, x.Value, _paletteHex[i % _paletteHex.Length]))
+                        .ToList();
+                    return BuildDonutWithLegend(repairGroups, currencySign);
+
+                case ReportExpenses:
+                    var expenseGroups = expenses
+                        .Where(e => e.Cost > 0)
+                        .GroupBy(e => e.Category)
+                        .Select(g => (Label: g.Key.GetExpenseCategoryName(), Value: g.Sum(x => x.Cost)))
+                        .OrderByDescending(x => x.Value)
+                        .Select((x, i) => (x.Label, x.Value, _paletteHex[i % _paletteHex.Length]))
+                        .ToList();
+                    return BuildDonutWithLegend(expenseGroups, currencySign);
 
                 case ReportMonthlyAll:
-                    displayedTotal = (IncludeRefills ? fuelSum : 0)
-                                   + (IncludeRepairs ? repairSum : 0)
-                                   + (IncludeExpenses ? expenseSum : 0);
-                    displayedCount = (IncludeRefills ? refills.Count : 0)
-                                   + (IncludeRepairs ? repairs.Count : 0)
-                                   + (IncludeExpenses ? expenses.Count : 0);
-                    GenerateMonthlyAllChart(
-                        IncludeRefills ? refills : new(),
-                        IncludeRepairs ? repairs : new(),
-                        IncludeExpenses ? expenses : new());
-                    break;
+                    var combined = refills.Select(r => (Date: r.DateRefill, r.Cost))
+                        .Concat(repairs.Select(r => (Date: r.DateRepair, r.Cost)))
+                        .Concat(expenses.Select(e => (Date: e.DateExpense, e.Cost)))
+                        .ToList();
+                    return BuildMonthlyBarChart(combined, _paletteHex[2], currencySign);
 
                 default: // ReportOverview
-                    displayedTotal = (IncludeRefills ? fuelSum : 0)
-                                   + (IncludeRepairs ? repairSum : 0)
-                                   + (IncludeExpenses ? expenseSum : 0);
-                    displayedCount = (IncludeRefills ? refills.Count : 0)
-                                   + (IncludeRepairs ? repairs.Count : 0)
-                                   + (IncludeExpenses ? expenses.Count : 0);
-                    GenerateOverviewChart(
-                        IncludeRefills ? fuelSum : 0,
-                        IncludeRepairs ? repairSum : 0,
-                        IncludeExpenses ? expenseSum : 0);
-                    break;
+                    var overviewItems = new List<(string Label, decimal Value, string Hex)>();
+                    decimal fuelSum = refills.Sum(r => r.Cost);
+                    decimal repairSum = repairs.Sum(r => r.Cost);
+                    decimal expenseSum = expenses.Sum(e => e.Cost);
+
+                    if (fuelSum > 0) overviewItems.Add(("Топливо", fuelSum, _paletteHex[0]));
+                    if (repairSum > 0) overviewItems.Add(("Ремонты", repairSum, _paletteHex[1]));
+                    if (expenseSum > 0) overviewItems.Add(("Прочие расходы", expenseSum, _paletteHex[2]));
+
+                    return BuildDonutWithLegend(overviewItems, currencySign);
             }
-
-            FormattedTotalSpent = FormatMoney(displayedTotal);
-            RecordsCountText = $"Операций за период: {displayedCount}";
         }
 
-        // --- ГЕНЕРАЦИЯ ГРАФИКОВ ---
-
-        // 1. Общие расходы (Топливо + Ремонты + Прочие расходы)
-        private void GenerateOverviewChart(decimal fuelSum, decimal repairSum, decimal expenseSum)
+        private (Chart? Chart, List<ChartLegendItem> Legend) BuildDonutWithLegend(
+            List<(string Label, decimal Value, string Hex)> items,
+            string currencySign)
         {
-            var items = new List<(string Label, decimal Value, string Hex)>();
-
-            if (fuelSum > 0) items.Add(("Топливо", fuelSum, _paletteHex[0]));
-            if (repairSum > 0) items.Add(("Ремонты", repairSum, _paletteHex[1]));
-            if (expenseSum > 0) items.Add(("Прочие расходы", expenseSum, _paletteHex[2]));
-
-            BuildDonutWithLegend(items);
-        }
-
-        // 2. Динамика всех выбранных расходов по месяцам
-        private void GenerateMonthlyAllChart(List<Refill> refills, List<Repair> repairs, List<RegularExpense> expenses)
-        {
-            var combined = refills.Select(r => (Date: r.DateRefill, r.Cost))
-                .Concat(repairs.Select(r => (Date: r.DateRepair, r.Cost)))
-                .Concat(expenses.Select(e => (Date: e.DateExpense, e.Cost)))
-                .ToList();
-
-            BuildMonthlyBarChart(combined, _paletteHex[2]);
-        }
-
-        // 3. Динамика заправок по месяцам
-        private void GenerateFuelMonthlyChart(List<Refill> refills)
-        {
-            var data = refills.Select(r => (Date: r.DateRefill, r.Cost)).ToList();
-            BuildMonthlyBarChart(data, _paletteHex[0]);
-        }
-
-        // 4. Ремонты по видам работ
-        private void GenerateRepairsChart(List<Repair> repairs)
-        {
-            var grouped = repairs
-                .Where(r => r.Cost > 0)
-                .GroupBy(r => r.RepairType?.TitleRepair ?? "Прочий ремонт")
-                .Select(g => (Label: g.Key, Value: g.Sum(x => x.Cost)))
-                .OrderByDescending(x => x.Value)
-                .Select((x, i) => (x.Label, x.Value, _paletteHex[i % _paletteHex.Length]))
-                .ToList();
-
-            BuildDonutWithLegend(grouped);
-        }
-
-        // 5. Прочие расходы (ОСАГО, налоги, штрафы, мойки и т.д.)
-        private void GenerateExpensesChart(List<RegularExpense> expenses)
-        {
-            var grouped = expenses
-                .Where(e => e.Cost > 0)
-                .GroupBy(e => e.Category)
-                .Select(g => (Label: g.Key.GetExpenseCategoryName(), Value: g.Sum(x => x.Cost)))
-                .OrderByDescending(x => x.Value)
-                .Select((x, i) => (x.Label, x.Value, _paletteHex[i % _paletteHex.Length]))
-                .ToList();
-
-            BuildDonutWithLegend(grouped);
-        }
-
-        // --- ВСПОМОГАТЕЛЬНЫЕ ПОСТРОИТЕЛИ ---
-
-        private void BuildDonutWithLegend(List<(string Label, decimal Value, string Hex)> items)
-        {
-            LegendItems.Clear();
-
+            var legend = new List<ChartLegendItem>();
             if (!items.Any())
-            {
-                HasChartData = false;
-                CurrentChart = null;
-                return;
-            }
+                return (null, legend);
 
             decimal total = items.Sum(x => x.Value);
             var entries = new List<ChartEntry>();
@@ -406,39 +488,38 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 entries.Add(new ChartEntry((float)item.Value)
                 {
                     Label = item.Label,
-                    ValueLabel = FormatMoney(item.Value),
+                    ValueLabel = FormatMoney(item.Value, currencySign),
                     Color = SKColor.Parse(item.Hex)
                 });
 
-                LegendItems.Add(new ChartLegendItem
+                legend.Add(new ChartLegendItem
                 {
                     Title = item.Label,
-                    FormattedAmount = FormatMoney(item.Value),
+                    FormattedAmount = FormatMoney(item.Value, currencySign),
                     PercentText = $"{percent:F0}%",
                     ColorHex = item.Hex
                 });
             }
 
-            HasChartData = true;
-            CurrentChart = new DonutChart
+            var chart = new DonutChart
             {
                 Entries = entries,
                 BackgroundColor = SKColors.Transparent,
-                LabelMode = LabelMode.None, // Подписи вынесены в аккуратную легенду ниже — не обрезаются
+                LabelMode = LabelMode.None,
                 HoleRadius = 0.62f
             };
+
+            return (chart, legend);
         }
 
-        private void BuildMonthlyBarChart(List<(DateTime Date, decimal Cost)> records, string barColorHex)
+        private (Chart? Chart, List<ChartLegendItem> Legend) BuildMonthlyBarChart(
+            List<(DateTime Date, decimal Cost)> records,
+            string barColorHex,
+            string currencySign)
         {
-            LegendItems.Clear();
-
+            var legend = new List<ChartLegendItem>();
             if (!records.Any())
-            {
-                HasChartData = false;
-                CurrentChart = null;
-                return;
-            }
+                return (null, legend);
 
             var grouped = records
                 .GroupBy(r => new { r.Date.Year, r.Date.Month })
@@ -465,23 +546,22 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 entries.Add(new ChartEntry((float)m.Sum)
                 {
                     Label = shortLabel,
-                    ValueLabel = FormatShortMoney(m.Sum),
+                    ValueLabel = FormatShortMoney(m.Sum, currencySign),
                     Color = barColor,
                     TextColor = axisColor,
                     ValueLabelColor = barColor
                 });
 
-                LegendItems.Add(new ChartLegendItem
+                legend.Add(new ChartLegendItem
                 {
                     Title = char.ToUpper(fullLabel[0]) + fullLabel[1..],
-                    FormattedAmount = FormatMoney(m.Sum),
+                    FormattedAmount = FormatMoney(m.Sum, currencySign),
                     PercentText = $"{percent:F0}%",
                     ColorHex = barColorHex
                 });
             }
 
-            HasChartData = true;
-            CurrentChart = new BarChart
+            var chart = new BarChart
             {
                 Entries = entries,
                 BackgroundColor = SKColors.Transparent,
@@ -490,25 +570,77 @@ namespace AutoCareDiray.Shared.ViewModels.GraphsViewModel
                 ValueLabelOrientation = Orientation.Horizontal,
                 Margin = 20f
             };
+
+            return (chart, legend);
         }
 
-        private static string FormatMoney(decimal amount) =>
-            $"{amount.ToString("N0", RuCulture)} ₽";
+        private static string FormatMoney(decimal amount, string currencySign) =>
+            $"{amount.ToString("N0", RuCulture)} {currencySign}".Trim();
 
-        private static string FormatShortMoney(decimal amount) =>
+        private static string FormatShortMoney(decimal amount, string currencySign) =>
             amount >= 10000
-                ? $"{amount / 1000m:0.#}k"
-                : amount.ToString("N0", RuCulture);
+                ? $"{amount / 1000m:0.#}k {currencySign}".Trim()
+                : $"{amount.ToString("N0", RuCulture)} {currencySign}".Trim();
     }
 
-    /// <summary>
-    /// Строка детализации (легенды) под графиком.
-    /// </summary>
     public class ChartLegendItem
     {
         public string Title { get; set; } = string.Empty;
         public string FormattedAmount { get; set; } = string.Empty;
         public string PercentText { get; set; } = string.Empty;
         public string ColorHex { get; set; } = "#888888";
+    }
+
+    public class CurrencyAmountItem
+    {
+        public string CurrencySign { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public int RecordsCount { get; set; }
+
+        public string FormattedAmount =>
+            $"{Amount.ToString("N0", GraphsViewModel.RuCulture)} {CurrencySign}".Trim();
+
+        public string RecordsText => $"{RecordsCount} зап.";
+    }
+
+    public class CurrencyChartBlock
+    {
+        public string CurrencySign { get; set; } = string.Empty;
+        public string HeaderTitle { get; set; } = string.Empty;
+        public string TotalText { get; set; } = string.Empty;
+        public Chart? Chart { get; set; }
+        public List<ChartLegendItem> LegendItems { get; set; } = new();
+    }
+
+    public static class MultiUnitFormatter
+    {
+        public static string FormatCurrenciesMultiline(
+            IEnumerable<(decimal Cost, string? Currency)> items,
+            string fallbackCurrency)
+        {
+            var lines = items
+                .GroupBy(x => string.IsNullOrWhiteSpace(x.Currency) ? fallbackCurrency : x.Currency.Trim())
+                .Select(g => new { Currency = g.Key, Sum = g.Sum(x => x.Cost) })
+                .Where(x => x.Sum > 0)
+                .OrderByDescending(x => x.Sum)
+                .Select(x => $"{x.Sum.ToString("N0", GraphsViewModel.RuCulture)} {x.Currency}".Trim())
+                .ToList();
+
+            return lines.Count > 0 ? string.Join(Environment.NewLine, lines) : "—";
+        }
+
+        public static string FormatUnitsSimultaneously(
+            IEnumerable<(double Value, string? Unit)> items,
+            string fallbackUnit,
+            string numberFormat = "N0")
+        {
+            var parts = items
+                .Where(x => x.Value > 0)
+                .GroupBy(x => string.IsNullOrWhiteSpace(x.Unit) ? fallbackUnit : x.Unit.Trim())
+                .Select(g => $"{g.Sum(x => x.Value).ToString(numberFormat, GraphsViewModel.RuCulture)} {g.Key}")
+                .ToList();
+
+            return parts.Count > 0 ? string.Join(" • ", parts) : string.Empty;
+        }
     }
 }

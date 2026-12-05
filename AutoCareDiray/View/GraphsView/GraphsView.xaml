@@ -20,7 +20,6 @@
             <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
                 <VerticalStackLayout Spacing="10">
 
-                    <!-- Автомобиль и Период в одну строку -->
                     <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
                         <VerticalStackLayout Grid.Column="0" Spacing="4">
                             <Label Text="Автомобиль" FontSize="12" TextColor="Gray"/>
@@ -44,7 +43,6 @@
 
                     <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
 
-                    <!-- Выбор конкретного графика -->
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Что показать на графике" FontSize="12" TextColor="Gray"/>
                         <Picker ItemsSource="{Binding ReportTypes}"
@@ -54,7 +52,6 @@
                                 FontSize="15"/>
                     </VerticalStackLayout>
 
-                    <!-- Чекбоксы категорий (видны для общих графиков) -->
                     <VerticalStackLayout Spacing="6" IsVisible="{Binding IsCategoryTogglesVisible}">
                         <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
                         <Label Text="Учитывать в расчёте:" FontSize="12" TextColor="Gray"/>
@@ -84,64 +81,134 @@
             </Border>
 
             <!-- ==================================================== -->
-            <!-- 2. ИТОГОВАЯ КАРТОЧКА РАСХОДОВ ЗА ПЕРИОД              -->
+            <!-- 2. ИТОГОВАЯ КАРТОЧКА: ВСЕ ВАЛЮТЫ И ЕДИНИЦЫ СРАЗУ     -->
             <!-- ==================================================== -->
             <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
                 <VerticalStackLayout Spacing="12">
 
-                    <!-- Главная цифра: "Потрачено за 2026 год / 25 000 ₽" -->
-                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                        <Label Text="{Binding PeriodSummaryTitle}"
-                               FontSize="14"
-                               TextColor="Gray"
-                               HorizontalOptions="Center"/>
-                        <Label Text="{Binding FormattedTotalSpent}"
-                               FontSize="30"
-                               FontAttributes="Bold"
-                               Style="{DynamicResource LabelCustomMain}"
-                               HorizontalOptions="Center"/>
-                        <Label Text="{Binding RecordsCountText}"
+                    <Label Text="{Binding PeriodSummaryTitle}"
+                           FontSize="14"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если записей нет -->
+                    <Label Text="0"
+                           IsVisible="{Binding HasNoData}"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           Style="{DynamicResource LabelCustomMain}"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если валюта одна — показываем её крупно по центру -->
+                    <Label Text="{Binding SingleCurrencyTotalText}"
+                           IsVisible="{Binding IsSingleCurrency}"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           Style="{DynamicResource LabelCustomMain}"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Если валют 2, 3 или 10+ — все показываются сразу в сетке с переносом -->
+                    <FlexLayout BindableLayout.ItemsSource="{Binding CurrencyTotals}"
+                                IsVisible="{Binding HasMultipleCurrencies}"
+                                Wrap="Wrap"
+                                JustifyContent="Center"
+                                AlignItems="Center">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CurrencyAmountItem">
+                                <Border Padding="12,8"
+                                        Margin="4"
+                                        StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="1"
+                                        Stroke="#33808080"
+                                        BackgroundColor="#12808080">
+                                    <VerticalStackLayout Spacing="1" HorizontalOptions="Center">
+                                        <Label Text="{Binding FormattedAmount}"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               Style="{DynamicResource LabelCustomMain}"
+                                               HorizontalOptions="Center"/>
+                                        <Label Text="{Binding RecordsText}"
+                                               FontSize="11"
+                                               TextColor="Gray"
+                                               HorizontalOptions="Center"/>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Label Text="{Binding RecordsCountText}"
+                           FontSize="12"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+
+                    <!-- Сводка по объёму (л / gal) и пробегу (км / mi) без перевода -->
+                    <VerticalStackLayout Spacing="2"
+                                         HorizontalOptions="Center"
+                                         IsVisible="{Binding HasUnitsSummary}">
+                        <Label Text="{Binding FormattedVolumeSummary}"
+                               IsVisible="{Binding HasVolumeSummary}"
                                FontSize="12"
                                TextColor="Gray"
-                               HorizontalOptions="Center"/>
+                               HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding FormattedDistanceSummary}"
+                               IsVisible="{Binding HasDistanceSummary}"
+                               FontSize="12"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center"/>
                     </VerticalStackLayout>
 
                     <BoxView HeightRequest="1" Color="LightGray" Opacity="0.4"/>
 
-                    <!-- Разбивка по 3 направлениям -->
+                    <!-- Разбивка по 3 направлениям (все валюты столбиком в каждой колонке) -->
                     <Grid ColumnDefinitions="*, *, *" ColumnSpacing="8">
 
-                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="4">
                             <VerticalStackLayout.Triggers>
                                 <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeRefills}" Value="False">
                                     <Setter Property="Opacity" Value="0.35"/>
                                 </DataTrigger>
                             </VerticalStackLayout.Triggers>
-                            <Label Text="⛽ Топливо" FontSize="12" TextColor="Gray" HorizontalOptions="Center"/>
-                            <Label Text="{Binding FormattedFuelSpent}" FontSize="14" FontAttributes="Bold"
-                                   TextColor="#D99B26" HorizontalOptions="Center"/>
+                            <Label Text="⛽ Топливо" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedFuelSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#D99B26"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
                         </VerticalStackLayout>
 
-                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="4">
                             <VerticalStackLayout.Triggers>
                                 <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeRepairs}" Value="False">
                                     <Setter Property="Opacity" Value="0.35"/>
                                 </DataTrigger>
                             </VerticalStackLayout.Triggers>
-                            <Label Text="🛠 Ремонты" FontSize="12" TextColor="Gray" HorizontalOptions="Center"/>
-                            <Label Text="{Binding FormattedRepairSpent}" FontSize="14" FontAttributes="Bold"
-                                   TextColor="#E57373" HorizontalOptions="Center"/>
+                            <Label Text="🛠 Ремонты" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedRepairSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#E57373"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
                         </VerticalStackLayout>
 
-                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
                             <VerticalStackLayout.Triggers>
                                 <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IncludeExpenses}" Value="False">
                                     <Setter Property="Opacity" Value="0.35"/>
                                 </DataTrigger>
                             </VerticalStackLayout.Triggers>
-                            <Label Text="🧾 Прочее" FontSize="12" TextColor="Gray" HorizontalOptions="Center"/>
-                            <Label Text="{Binding FormattedExpenseSpent}" FontSize="14" FontAttributes="Bold"
-                                   TextColor="#64B5F6" HorizontalOptions="Center"/>
+                            <Label Text="🧾 Прочее" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding FormattedExpenseSpent}"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#64B5F6"
+                                   LineBreakMode="WordWrap"
+                                   LineHeight="1.25"
+                                   HorizontalTextAlignment="Center"/>
                         </VerticalStackLayout>
 
                     </Grid>
@@ -149,82 +216,88 @@
             </Border>
 
             <!-- ==================================================== -->
-            <!-- 3. БЛОК ГРАФИКА И ДЕТАЛИЗАЦИИ                        -->
+            <!-- 3. ГРАФИКИ: ПО ОДНОЙ КАРТОЧКЕ НА КАЖДУЮ ВАЛЮТУ       -->
             <!-- ==================================================== -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                <VerticalStackLayout Spacing="12">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding CurrencyCharts}"
+                                 IsVisible="{Binding HasChartData}"
+                                 Spacing="15">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CurrencyChartBlock">
+                        <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
+                            <VerticalStackLayout Spacing="12">
 
-                    <Label Text="{Binding SelectedReportType}"
-                           Style="{DynamicResource LabelCustomMain}"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           HorizontalOptions="Center"/>
-
-                    <!-- Сам график -->
-                    <microcharts:ChartView Chart="{Binding CurrentChart}"
-                                           IsVisible="{Binding HasChartData}"
-                                           HeightRequest="240"
-                                           BackgroundColor="Transparent"/>
-
-                    <!-- Заглушка, если за выбранный год/месяц ещё нет трат -->
-                    <VerticalStackLayout IsVisible="{Binding HasChartData, Converter={x:Null}}"
-                                         Padding="0,30" Spacing="6" HorizontalOptions="Center">
-                        <VerticalStackLayout.Triggers>
-                            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding HasChartData}" Value="True">
-                                <Setter Property="IsVisible" Value="False"/>
-                            </DataTrigger>
-                            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding HasChartData}" Value="False">
-                                <Setter Property="IsVisible" Value="True"/>
-                            </DataTrigger>
-                        </VerticalStackLayout.Triggers>
-                        <Label Text="📉" FontSize="36" HorizontalOptions="Center"/>
-                        <Label Text="Нет расходов за выбранный период"
-                               FontSize="14" TextColor="Gray" HorizontalOptions="Center"/>
-                    </VerticalStackLayout>
-
-                    <!-- Детализация (легенда): цвет, категория, доля %, сумма -->
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding LegendItems}"
-                                         IsVisible="{Binding HasChartData}"
-                                         Spacing="8"
-                                         Margin="0,5,0,0">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ChartLegendItem">
-                                <Grid ColumnDefinitions="18, *, Auto, Auto" ColumnSpacing="8">
-                                    <Border Grid.Column="0"
-                                            WidthRequest="12" HeightRequest="12"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 6"
-                                            BackgroundColor="{Binding ColorHex, Converter={StaticResource HexToColor}}"
-                                            VerticalOptions="Center"/>
-
-                                    <Label Grid.Column="1"
-                                           Text="{Binding Title}"
+                                <!-- Заголовок + итог по этой валюте -->
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="{Binding HeaderTitle}"
                                            Style="{DynamicResource LabelCustomMain}"
-                                           FontSize="14"
-                                           LineBreakMode="TailTruncation"
-                                           VerticalOptions="Center"/>
-
-                                    <Label Grid.Column="2"
-                                           Text="{Binding PercentText}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center"/>
+                                    <Label Text="{Binding TotalText}"
                                            FontSize="13"
                                            TextColor="Gray"
-                                           VerticalOptions="Center"/>
+                                           HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
 
-                                    <Label Grid.Column="3"
-                                           Text="{Binding FormattedAmount}"
-                                           Style="{DynamicResource LabelCustomMain}"
-                                           FontSize="14"
-                                           FontAttributes="Bold"
-                                           VerticalOptions="Center"/>
-                                </Grid>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
+                                <!-- График конкретной валюты -->
+                                <microcharts:ChartView Chart="{Binding Chart}"
+                                                       HeightRequest="220"
+                                                       BackgroundColor="Transparent"/>
 
+                                <!-- Легенда конкретной валюты -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding LegendItems}"
+                                                     Spacing="8"
+                                                     Margin="0,5,0,0">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChartLegendItem">
+                                            <Grid ColumnDefinitions="18, *, Auto, Auto" ColumnSpacing="8">
+                                                <Border Grid.Column="0"
+                                                        WidthRequest="12" HeightRequest="12"
+                                                        StrokeThickness="0"
+                                                        StrokeShape="RoundRectangle 6"
+                                                        BackgroundColor="{Binding ColorHex, Converter={StaticResource HexToColor}}"
+                                                        VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="1"
+                                                       Text="{Binding Title}"
+                                                       Style="{DynamicResource LabelCustomMain}"
+                                                       FontSize="14"
+                                                       LineBreakMode="TailTruncation"
+                                                       VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding PercentText}"
+                                                       FontSize="13"
+                                                       TextColor="Gray"
+                                                       VerticalOptions="Center"/>
+
+                                                <Label Grid.Column="3"
+                                                       Text="{Binding FormattedAmount}"
+                                                       Style="{DynamicResource LabelCustomMain}"
+                                                       FontSize="14"
+                                                       FontAttributes="Bold"
+                                                       VerticalOptions="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Заглушка, если данных нет -->
+            <Border Style="{DynamicResource BorderForEntryCard}"
+                    Padding="15,30"
+                    IsVisible="{Binding HasNoData}">
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Label Text="📉" FontSize="36" HorizontalOptions="Center"/>
+                    <Label Text="Нет расходов за выбранный период"
+                           FontSize="14" TextColor="Gray" HorizontalOptions="Center"/>
                 </VerticalStackLayout>
             </Border>
-
-            <!-- ... остальной код (PDF выгрузка) ... -->
 
         </VerticalStackLayout>
     </ScrollView>

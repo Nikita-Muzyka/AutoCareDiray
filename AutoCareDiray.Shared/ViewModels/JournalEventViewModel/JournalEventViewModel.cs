@@ -483,62 +483,80 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
 
             Task.Run(() =>
             {
-                if (token.IsCancellationRequested) return;
-
-                IEnumerable<TimelineEvent> filtered = snapshot;
-
-                // 1. Поиск по заголовку и подзаголовку (можно искать и "ОСАГО", и "АИ-95", и "Масло")
-                if (!string.IsNullOrWhiteSpace(query))
-                {
-                    filtered = filtered.Where(c =>
-                        (c.Title != null && c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
-                        (c.Subtitle != null && c.Subtitle.Contains(query, StringComparison.OrdinalIgnoreCase)));
-                }
-
-                // 2. Фильтр по типу события (Ремонт / Заправка / Прочий расход)
-                if (!string.IsNullOrWhiteSpace(eventTypeFilter) && eventTypeFilter != EventType.AllEvent.GetTypeName())
-                {
-                    EventType targetType = eventTypeFilter.GetEventType();
-                    filtered = filtered.Where(c => c.Type == targetType);
-                }
-
-                // 3. Фильтр по категории (отдельно для Ремонта и для Прочих расходов)
-                if (isCategoryActive && !string.IsNullOrWhiteSpace(categoryFilter))
-                {
-                    if (eventTypeFilter == EventType.Repair.GetTypeName() &&
-                        categoryFilter != RepairCategory.AllCategory.GetDisplay())
-                    {
-                        RepairCategory targetRepairCat = categoryFilter.GetCategory();
-                        filtered = filtered.Where(c => c.RepairCategory == targetRepairCat);
-                    }
-                    else if (eventTypeFilter == EventType.Expense.GetTypeName() &&
-                             categoryFilter != AllExpenseCategoriesText)
-                    {
-                        var matchedExpenseCat = Enum.GetValues<ExpenseCategory>()
-                            .Cast<ExpenseCategory?>()
-                            .FirstOrDefault(e => e!.Value.GetExpenseCategoryName() == categoryFilter);
-
-                        if (matchedExpenseCat.HasValue)
-                        {
-                            filtered = filtered.Where(c => c.ExpenseCategory == matchedExpenseCat.Value);
-                        }
-                    }
-                }
-
-                var finalList = filtered.OrderByDescending(e => e.Date).ToList();
-                if (token.IsCancellationRequested) return;
-
-                // Обновление UI строго на главном потоке
-                _mainThreadService.RunUIThread(() =>
+                try
                 {
                     if (token.IsCancellationRequested) return;
 
-                    JournalEvents.Clear();
-                    foreach (var item in finalList)
+                    IEnumerable<TimelineEvent> filtered = snapshot;
+
+                    // 1. Поиск по тексту
+                    if (!string.IsNullOrWhiteSpace(query))
                     {
-                        JournalEvents.Add(item);
+                        filtered = filtered.Where(c =>
+                            (c.Title != null && c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
+                            (c.Subtitle != null && c.Subtitle.Contains(query, StringComparison.OrdinalIgnoreCase)));
                     }
-                });
+
+                    // 2. Фильтр по типу события (сравнение напрямую через GetTypeName(), без GetEventType())
+                    if (!string.IsNullOrWhiteSpace(eventTypeFilter) && eventTypeFilter != EventType.AllEvent.GetTypeName())
+                    {
+                        var matchedType = Enum.GetValues<EventType>()
+                            .Cast<EventType?>()
+                            .FirstOrDefault(t => t!.Value.GetTypeName() == eventTypeFilter);
+
+                        if (matchedType.HasValue)
+                        {
+                            filtered = filtered.Where(c => c.Type == matchedType.Value);
+                        }
+                    }
+
+                    // 3. Фильтр по категории (Ремонт / Доп. расходы)
+                    if (isCategoryActive && !string.IsNullOrWhiteSpace(categoryFilter))
+                    {
+                        if (eventTypeFilter == EventType.Repair.GetTypeName() &&
+                            categoryFilter != RepairCategory.AllCategory.GetDisplay())
+                        {
+                            var matchedRepairCat = Enum.GetValues<RepairCategory>()
+                                .Cast<RepairCategory?>()
+                                .FirstOrDefault(r => r!.Value.GetDisplay() == categoryFilter);
+
+                            if (matchedRepairCat.HasValue)
+                            {
+                                filtered = filtered.Where(c => c.RepairCategory == matchedRepairCat.Value);
+                            }
+                        }
+                        else if (eventTypeFilter == EventType.Expense.GetTypeName() &&
+                                 categoryFilter != AllExpenseCategoriesText)
+                        {
+                            var matchedExpenseCat = Enum.GetValues<ExpenseCategory>()
+                                .Cast<ExpenseCategory?>()
+                                .FirstOrDefault(e => e!.Value.GetExpenseCategoryName() == categoryFilter);
+
+                            if (matchedExpenseCat.HasValue)
+                            {
+                                filtered = filtered.Where(c => c.ExpenseCategory == matchedExpenseCat.Value);
+                            }
+                        }
+                    }
+
+                    var finalList = filtered.OrderByDescending(e => e.Date).ToList();
+                    if (token.IsCancellationRequested) return;
+
+                    _mainThreadService.RunUIThread(() =>
+                    {
+                        if (token.IsCancellationRequested) return;
+
+                        JournalEvents.Clear();
+                        foreach (var item in finalList)
+                        {
+                            JournalEvents.Add(item);
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[SEARCH ERROR] {ex}");
+                }
             }, token);
         }
 
