@@ -15,18 +15,12 @@ namespace AutoCareDiray.Shared.Models.ExpenseModel
 
         [Required]
         public string Title { get; set; } = string.Empty; // Например: "ОСАГО", "Транспортный налог", "Штраф"
-
         public decimal Cost { get; set; }
-
         public DateTime DateExpense { get; set; } // Дата оплаты/получения
-
-        // Дата окончания (Nullable). Нужна только для страховок, ТО или пропусков. 
-        // По этому полю мы потом будем ставить пуш-уведомления.
         public DateTime? ExpirationDate { get; set; }
-
         public ExpenseCategory Category { get; set; }
-
         public string? Description { get; set; } // Заметки (например, номер постановления или полиса)
+        public string CurrentCurrencySing { get; set; }
 
         [Required]
         public int VehicleId { get; set; }

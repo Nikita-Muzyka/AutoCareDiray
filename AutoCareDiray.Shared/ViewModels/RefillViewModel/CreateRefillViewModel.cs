@@ -100,7 +100,7 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
         {
             if (_isInitialized) return;
 
-            SelectedCurrencySign = _preferencesService.GetDefaultMoneySign() ?? "₽";
+            SelectedCurrencySign = _preferencesService.GetDefaultMoneySign();
 
             if (query.TryGetValue("VehicleId", out var vehicleIdObj) && vehicleIdObj is int vehicleId)
             {
@@ -155,6 +155,7 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
             GasStationName = data.GasStationName;
             DescriptionFilled = data.Description;
             _vehicleId = data.VehicleId;
+            SelectedCurrencySign = data.CurrentCurrencySing;
 
             if (data.Photos != null)
             {
@@ -225,6 +226,7 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
                 FuelType = SelectedFuelType,
                 GasStationName = GasStationName,
                 Description = DescriptionFilled,
+                CurrentCurrencySing = SelectedCurrencySign
             };
         }
 

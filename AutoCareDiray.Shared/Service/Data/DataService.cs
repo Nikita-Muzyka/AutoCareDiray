@@ -853,6 +853,7 @@ namespace AutoCareDiray.Shared.Service.Data
                 return Result.ErrorCreate($"Ошибка при удалении расхода: {ex.Message}");
             }
         }
+
         public void InitializeDatabase()
         {
             _dbContex.Database.Migrate();

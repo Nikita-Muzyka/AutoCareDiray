@@ -13,7 +13,7 @@ namespace AutoCareDiray
             InitializeComponent();
             Application.Current.UserAppTheme = AppTheme.Light;
         }
-        
+
 
         //public void SetTheme(AppTheme theme)
         //{
@@ -36,14 +36,11 @@ namespace AutoCareDiray
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            var window = new Window(new AppShell());
+            // 1. Сначала создаём/мигрируем БД — до того, как хоть одна страница обратится к SQLite
+            _dataService.InitializeDatabase();
 
-            window.Created += async (s, e) =>
-            {
-                _dataService.InitializeDatabase();
-                await Shell.Current.GoToAsync("//ListVehicle");
-            };
-            
+            // 2. Только потом создаём AppShell и окно
+            var window = new Window(new AppShell());
             return window;
         }
     }

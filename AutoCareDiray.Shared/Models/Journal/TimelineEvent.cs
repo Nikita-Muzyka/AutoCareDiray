@@ -20,7 +20,7 @@ namespace AutoCareDiray.Shared.Models.Journal
         public bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
         public bool HasExpirationDate => ExpirationDate.HasValue;
 
-        public Currency Currency { get; set; }
+        public string CurrencySign { get; set; } = string.Empty;
 
         // Визуальные данные (то, что видит пользователь)
         public DateTime Date { get; set; }
@@ -33,7 +33,7 @@ namespace AutoCareDiray.Shared.Models.Journal
         public string IconSource { get; set; }
 
         // Для красивого вывода суммы в XAML можно сделать готовое свойство:
-        public string FormattedCost => $"- {Cost:N0} ";
+        public string FormattedCost => $"-{Cost:N0} {CurrencySign}".Trim();
 
         public bool IsExpired => ExpirationDate.HasValue && ExpirationDate.Value.Date < DateTime.Today;
 

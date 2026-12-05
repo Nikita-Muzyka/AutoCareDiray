@@ -193,6 +193,8 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             CostFilled = data.Cost;
             DescriptionFilled = data.Description;
             MileageUnit = data.Vehicle?.UnitDistance ?? _vehicle?.UnitDistance ?? "км";
+            SelectedCurrencySignAllCost = data.CurrentCurrencySing;
+            SelectedCurrencySignPart = data.CurrentCurrencySing;
 
             ListSpareParts.Clear();
             if (data.SpareParts != null)
@@ -539,6 +541,7 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 CommentMechanic = CommentMechanic,
                 ServiceName = ServiceName,
                 Job = SelectedJob,
+                CurrentCurrencySing = SelectedCurrencySignAllCost
             };
 
             if (ListSpareParts.Any())

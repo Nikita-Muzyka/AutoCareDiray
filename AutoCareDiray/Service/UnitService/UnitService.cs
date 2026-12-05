@@ -65,5 +65,16 @@ namespace AutoCareDiray.Service.UnitService
 
             return volume;
         }
+
+        public string GetUnitDistString(int number)
+        {
+            var unit = (EUnitDistance)number;
+            return unit.GetShorNameUnit();
+        }
+        public string GetUnitVolumeString(int number)
+        {
+            var unit = (EUnitVolume)number;
+            return unit.GetShorNameUnit();
+        }
     }
 }

@@ -23,6 +23,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         private readonly VehicleValidation _vehicleValidation;
         private readonly IPhotoPicker _photoPicker;
         private readonly IUnitService _unitService;
+        private readonly IPreferencesService _preferencesService;
         private CancellationTokenSource _cts;
         private Vehicle _vehicle;
         private string defaultPhoto = "add_photo_image.png";
@@ -93,11 +94,12 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 
 
         public CreateVehicleViewModel(IDialogService dialogService,IDataService dataService,INavigationService navigation,IPhotoPicker photoPicker,
-            VehicleValidation vehicleValidation,IUnitService units) : base(dialogService,dataService,navigation)
+            VehicleValidation vehicleValidation,IUnitService units,IPreferencesService pref) : base(dialogService,dataService,navigation)
         {
             _vehicleValidation = vehicleValidation;
             _photoPicker = photoPicker;
             _unitService = units;
+            _preferencesService = pref;
             _vehicleValidation.ErrorsChanged += (s, e) => OnErrorsChangedUI(e);
             _cts = new CancellationTokenSource();
         }
@@ -177,8 +179,8 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
             }
             else
             {
-                SelectedUnitDistance = UnitDistances.First();
-                SelectedUnitVolume = UnitVolumes.First();
+                SelectedUnitDistance = _unitService.GetUnitDistString(_preferencesService.GetUnitDistanseNumber());
+                SelectedUnitVolume = _unitService.GetUnitVolumeString(_preferencesService.GetUnitVolumeNumber());
             }
 
             MileageText = $"Введите пробег в  ({SelectedUnitDistance})";

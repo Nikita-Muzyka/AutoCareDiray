@@ -1,6 +1,7 @@
 ﻿using AutoCareDiray.Shared.Extensions.ExpenseCategoryEx;
 using AutoCareDiray.Shared.Interface;
 using AutoCareDiray.Shared.Models.ExpenseModel;
+using AutoCareDiray.Shared.Models.SettignsModel;
 using AutoCareDiray.Shared.Service.ResultService;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,16 +13,19 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
 {
     public partial class CreateExpenseViewModel : BaseViewModel
     {
+        private readonly IPreferencesService _preferencesService;
         private CancellationTokenSource _cts;
         private int _vehicleId = -1;
         private int _expenseId = -1;
         private bool _isInitialized = false;
         private bool _isUpdateMode = false;
 
-        // Напрямую берём все значения enum ExpenseCategory и переводим их через extension-метод
+     
         public ObservableCollection<string> Categories { get; } = new(
             Enum.GetValues<ExpenseCategory>().Select(c => c.GetExpenseCategoryName())
         );
+
+        public ObservableCollection<string> CurrencyPicker { get; } = new ObservableCollection<string>(CurrencyList.GetListMoneySign());
 
         [ObservableProperty] private string titleFilled;
         [ObservableProperty] private decimal costFilled;
@@ -32,11 +36,13 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
         [ObservableProperty] private string descriptionFilled;
         [ObservableProperty] private string statusMessage;
         [ObservableProperty] private string buttonName = "Сохранить";
+        [ObservableProperty] private string selectedCurrencySign;
 
-        public CreateExpenseViewModel(IDialogService dialog, IDataService data, INavigationService navigate)
+        public CreateExpenseViewModel(IDialogService dialog, IDataService data, INavigationService navigate,IPreferencesService pref)
             : base(dialog, data, navigate)
         {
             _cts = new CancellationTokenSource();
+            _preferencesService = pref;
         }
 
         [RelayCommand]
@@ -56,6 +62,8 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
                 _isInitialized = true;
                 await LoadExpenseForUpdate();
             }
+
+            SelectedCurrencySign = _preferencesService.GetDefaultMoneySign();
         }
 
         private async Task LoadExpenseForUpdate()
@@ -77,6 +85,7 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
             CostFilled = expense.Cost;
             DateExpenseSelected = expense.DateExpense;
             DescriptionFilled = expense.Description;
+            SelectedCurrencySign = expense.CurrentCurrencySing;
 
             if (expense.ExpirationDate.HasValue)
             {
@@ -113,6 +122,7 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
                 DateExpense = DateExpenseSelected,
                 Description = DescriptionFilled,
                 Category = selectedEnum,
+                CurrentCurrencySing = SelectedCurrencySign,
                 ExpirationDate = HasExpirationDate ? DateExpirationSelected : null
             };
 

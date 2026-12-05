@@ -13,6 +13,7 @@ namespace AutoCareDiray.Shared.Interface
         List<string> GetListUnitVolume();
         double GetConvertedMileage(double mileage, string unitDistance, string currentDistance);
         double GetConvertedVolume(double volume, string unitVolume, string currentVolume);
-
+        string GetUnitDistString(int number);
+        string GetUnitVolumeString(int number);
     }
 }

@@ -20,6 +20,7 @@ namespace AutoCareDiray.Shared.Models.RefillModel
         public double Mileage { get; set; } // Пробег на момент заправки
         public double VolumeLiters { get; set; } // Количество залитых литров
         public decimal Cost { get; set; } // Общая стоимость (лучше decimal для денег)
+        public string CurrentCurrencySing { get; set; }
 
         // Дополнительные свойства
         public string FuelType { get; set; } // Например: "АИ-95", "ДТ"

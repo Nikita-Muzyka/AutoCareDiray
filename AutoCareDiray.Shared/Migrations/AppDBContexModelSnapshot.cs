@@ -29,6 +29,10 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Property<decimal>("Cost")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CurrentCurrencySing")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("DateExpense")
                         .HasColumnType("TEXT");
 
@@ -91,6 +95,10 @@ namespace AutoCareDiray.Shared.Migrations
                     b.Property<decimal>("Cost")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CurrentCurrencySing")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("DateRefill")
                         .HasColumnType("TEXT");
 
@@ -136,6 +144,10 @@ namespace AutoCareDiray.Shared.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CurrentCurrencySing")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<double>("CurrentMileage")

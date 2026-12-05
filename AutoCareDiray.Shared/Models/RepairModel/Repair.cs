@@ -23,6 +23,7 @@ namespace AutoCareDiray.Shared.Models.RepairModel
         public string? ServiceName { get; set; }
         public string? CommentMechanic { get; set; }
         public string? Job { get; set; }
+        public string CurrentCurrencySing {  get; set; }
         public List<string>? Photos { get; set; }
 
         public string? ProgressPercentMileage

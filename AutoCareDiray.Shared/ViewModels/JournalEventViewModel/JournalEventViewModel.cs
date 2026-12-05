@@ -196,6 +196,9 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             var vehicle = resultVehicle.Data;
             var events = new List<TimelineEvent>();
 
+            // Резервный знак валюты для старых записей, в которых валюта не была сохранена
+            string defaultCurrency = _preferencesService.GetDefaultMoneySign();
+
             // --- 1. РЕМОНТЫ ---
             if (vehicle.Repairs != null)
             {
@@ -211,6 +214,9 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                         Subtitle = repair.RepairType?.Category.GetDisplay(),
                         Mileage = $"{repair.CurrentMileage:N0} {vehicle.UnitDistance}",
                         Cost = repair.Cost,
+                        CurrencySign = !string.IsNullOrWhiteSpace(repair.CurrentCurrencySing)
+                            ? repair.CurrentCurrencySing
+                            : defaultCurrency,
                         ExpirationDate = null,
                         IconSource = repair.RepairType != null
                             ? repair.RepairType.Category.GetIconCategory()
@@ -224,7 +230,6 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             {
                 foreach (var refill in vehicle.Refills)
                 {
-                    // Если указан тип топлива — красиво объединяем его с литражом ("45 л • АИ-95")
                     string refillSubtitle = !string.IsNullOrWhiteSpace(refill.FuelType)
                         ? $"{refill.VolumeLiters} {vehicle.UnitVolume} • {refill.FuelType}"
                         : $"{refill.VolumeLiters} {vehicle.UnitVolume}";
@@ -238,6 +243,9 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                         Subtitle = refillSubtitle,
                         Mileage = $"{refill.Mileage:N0} {vehicle.UnitDistance}",
                         Cost = refill.Cost,
+                        CurrencySign = !string.IsNullOrWhiteSpace(refill.CurrentCurrencySing)
+                            ? refill.CurrentCurrencySing
+                            : defaultCurrency,
                         ExpirationDate = null,
                         IconSource = "refill_icon.png"
                     });
@@ -257,17 +265,18 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
                         Date = expense.DateExpense,
                         Title = expense.Title,
                         Subtitle = expense.Category.GetExpenseCategoryName(),
-                        Mileage = null, // У расходов нет пробега — строка в карточке скроется без пустого места
+                        Mileage = null,
                         Cost = expense.Cost,
-                        ExpirationDate = expense.ExpirationDate, // Отобразится в карточке, только если задана дата
-                        IconSource = "expense_icon.png" // TODO: замени на иконку расходов (например, expense_icon.png)
+                        CurrencySign = !string.IsNullOrWhiteSpace(expense.CurrentCurrencySing)
+                            ? expense.CurrentCurrencySing
+                            : defaultCurrency,
+                        ExpirationDate = expense.ExpirationDate,
+                        IconSource = "expense_icon.png"
                     });
                 }
             }
 
             _journalDB = events;
-
-            // Применяем сортировку и активные фильтры (если пользователь уже что-то выбрал)
             SearchJournal();
         }
 

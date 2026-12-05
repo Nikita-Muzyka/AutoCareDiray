@@ -37,7 +37,10 @@
                         <HorizontalStackLayout Spacing="5">
                             <Entry Text="{Binding CostFilled}" Keyboard="Numeric" Placeholder="0" 
                                    Style="{DynamicResource EntryImput}" WidthRequest="150"/>
-                            <Label Text="₽" Style="{DynamicResource LabelCustomMain}" VerticalOptions="Center" FontSize="18"/>
+                            <Picker ItemsSource="{Binding CurrencyPicker}" 
+                                    SelectedItem="{Binding SelectedCurrencySign}" 
+                                    Style="{DynamicResource PickerStandart}" 
+                                    WidthRequest="50" HorizontalTextAlignment="Center"/>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
 
