@@ -2,7 +2,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                     x:Class="AutoCareDiray.Resources.Styles.Controls"
-                    xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors">
+                    xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors"
+                    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
 
     <!-- ==================== ТЕНИ ==================== -->
     <Shadow x:Key="ShadowCard" Brush="{StaticResource ShadowColorLight}" Opacity="1" Offset="0,4" Radius="12" />
@@ -201,6 +202,257 @@
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
+
+    <!-- ==================== НАСТРОЙКИ: ПЛИТКИ ТЕМЫ, СЕГМЕНТЫ, ВАЛЮТЫ ==================== -->
+
+    <!-- Подложка для двойных сегментных переключателей (км/мили, л/галлоны) -->
+    <Style TargetType="Border" x:Key="BorderSegmentTray">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}" />
+    </Style>
+
+    <!-- Сегментный RadioButton внутри BorderSegmentTray -->
+    <Style TargetType="RadioButton" x:Key="RadioButtonSegment">
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="ControlTemplate">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border x:Name="RootBorder"
+                        StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Fill"
+                        Padding="8,0">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CheckedStates">
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource CardBgLight}, Dark={StaticResource AccentSoftDark}}" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="ContentLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor" Value="Transparent" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke" Value="Transparent" />
+                                            <Setter TargetName="ContentLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Label x:Name="ContentLabel"
+                           Text="{TemplateBinding Content}"
+                           FontFamily="{StaticResource MontserratBold}"
+                           FontSize="13"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Плитка выбора темы: SVG-иконка сверху + подпись снизу -->
+    <Style TargetType="behaviors:TileRadioButton" x:Key="RadioButtonThemeTile">
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="HeightRequest" Value="94" />
+        <Setter Property="ControlTemplate">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border x:Name="RootBorder"
+                        StrokeShape="RoundRectangle 16"
+                        StrokeThickness="1.5"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Fill"
+                        Padding="8,12">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CheckedStates">
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="TitleLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="ActiveDot" Property="Opacity" Value="1" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+                                            <Setter TargetName="TitleLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                            <Setter TargetName="ActiveDot" Property="Opacity" Value="0" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid>
+                            <Ellipse x:Name="ActiveDot"
+                                 WidthRequest="7"
+                                 HeightRequest="7"
+                                 HorizontalOptions="End"
+                                 VerticalOptions="Start"
+                                 Fill="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+
+                            <VerticalStackLayout Spacing="8"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center">
+                                <Image x:Name="IconImage"
+                                   Source="{TemplateBinding Icon}"
+                                   WidthRequest="28"
+                                   HeightRequest="28"
+                                   HorizontalOptions="Center">
+                                    <Image.Behaviors>
+                                        <toolkit:IconTintColorBehavior
+                                        TintColor="{Binding TextColor, Source={x:Reference TitleLabel}}" />
+                                    </Image.Behaviors>
+                                </Image>
+
+                                <Label x:Name="TitleLabel"
+                                   Text="{TemplateBinding Content}"
+                                   FontFamily="{StaticResource MontserratBold}"
+                                   FontSize="12"
+                                   HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Bento-карточка валюты (2×2): монетка-символ + код + подпись + галочка -->
+    <Style TargetType="behaviors:TileRadioButton" x:Key="RadioButtonCurrencyCard">
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="HeightRequest" Value="108" />
+        <Setter Property="ControlTemplate">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border x:Name="RootBorder"
+                        StrokeShape="RoundRectangle 18"
+                        StrokeThickness="1.5"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Fill"
+                        Padding="14,12">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CheckedStates">
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="SymbolBadge" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="SymbolLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource TextOnAccentLight}, Dark={StaticResource TextOnAccentDark}}" />
+                                            <Setter TargetName="CodeLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="CheckBadge" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="CheckBadge" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            <Setter TargetName="CheckMark" Property="Label.Opacity" Value="1" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked">
+                                        <VisualState.Setters>
+                                            <Setter TargetName="RootBorder" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource CardBgLight}, Dark={StaticResource CardBgDark}}" />
+                                            <Setter TargetName="RootBorder" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}" />
+                                            <Setter TargetName="SymbolBadge" Property="Border.BackgroundColor"
+                                                Value="{AppThemeBinding Light={StaticResource SurfaceElevatedLight}, Dark={StaticResource SurfaceElevatedDark}}" />
+                                            <Setter TargetName="SymbolLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                            <Setter TargetName="CodeLabel" Property="Label.TextColor"
+                                                Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                            <Setter TargetName="CheckBadge" Property="Border.BackgroundColor" Value="Transparent" />
+                                            <Setter TargetName="CheckBadge" Property="Border.Stroke"
+                                                Value="{AppThemeBinding Light={StaticResource BorderSubtleLight}, Dark={StaticResource BorderSubtleDark}}" />
+                                            <Setter TargetName="CheckMark" Property="Label.Opacity" Value="0" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid RowDefinitions="Auto, *">
+                            <!-- Верх: монетка валюты слева + кружок с галочкой справа -->
+                            <Grid Grid.Row="0" ColumnDefinitions="Auto, *">
+                                <Border x:Name="SymbolBadge"
+                                    Grid.Column="0"
+                                    WidthRequest="38"
+                                    HeightRequest="38"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="0">
+                                    <Label x:Name="SymbolLabel"
+                                       Text="{TemplateBinding Symbol}"
+                                       FontFamily="{StaticResource MontserratBold}"
+                                       FontSize="17"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                                </Border>
+
+                                <Border x:Name="CheckBadge"
+                                    Grid.Column="1"
+                                    WidthRequest="22"
+                                    HeightRequest="22"
+                                    StrokeShape="RoundRectangle 11"
+                                    StrokeThickness="1.5"
+                                    HorizontalOptions="End"
+                                    VerticalOptions="Start">
+                                    <Label x:Name="CheckMark"
+                                       Text="✓"
+                                       FontFamily="{StaticResource MontserratBold}"
+                                       FontSize="12"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextOnAccentLight}, Dark={StaticResource TextOnAccentDark}}" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Низ: код валюты и полное название -->
+                            <VerticalStackLayout Grid.Row="1" VerticalOptions="End" Spacing="1">
+                                <Label x:Name="CodeLabel"
+                                   Text="{TemplateBinding Content}"
+                                   FontFamily="{StaticResource MontserratBold}"
+                                   FontSize="15" />
+                                <Label Text="{TemplateBinding Subtitle}"
+                                   Style="{StaticResource LabelInfoMini}"
+                                   LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 
     <!-- ==================== МОДУЛЬНЫЕ КАРТОЧКИ ГАРАЖА ==================== -->
 

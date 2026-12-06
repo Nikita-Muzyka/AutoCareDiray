@@ -8,84 +8,82 @@ namespace AutoCareDiray.Shared.ViewModels.SettingsViewModel
     {
         private readonly IPreferencesService _preferencesService;
         private readonly IThemeService _themeService;
-        public record ThemeOptionItem(EAppThemeMode Mode, string Title);
+        private bool _isInitializing;
 
         [ObservableProperty]
-        private string selectedDistanceUnit;
+        private string selectedDistanceUnit = string.Empty;
 
         [ObservableProperty]
-        private string selectedVolumeUnit;
+        private string selectedVolumeUnit = string.Empty;
 
         [ObservableProperty]
-        private string selectedMoneyUnit;
+        private string selectedMoneyUnit = string.Empty;
+
         [ObservableProperty]
-        private ThemeOptionItem selectedThemeOption;
+        private string selectedThemeKey = string.Empty;
 
-        private bool _isInitializingTheme;
-
-        public List<ThemeOptionItem> ThemeOptions { get; } = new()
-{
-    new(EAppThemeMode.System, "Системная (как на телефоне)"),
-    new(EAppThemeMode.Light, "Светлая"),
-    new(EAppThemeMode.Dark, "Тёмная")
-};
-
-        public SettingsViewModel(IPreferencesService preferences,IThemeService them)
+        public SettingsViewModel(IPreferencesService preferences, IThemeService theme)
         {
             _preferencesService = preferences;
-            _themeService = them;
+            _themeService = theme;
             InitializeAsync();
         }
 
-        // async void отлично подходит для "fire-and-forget" инициализации из конструктора
         private async void InitializeAsync()
         {
-            await Task.Delay(50); // Ждем отрисовку UI
+            await Task.Delay(50); // Ждём привязку RadioButtonGroup в UI
 
-            // ОБЯЗАТЕЛЬНО добавляем .ToString(), так как свойства ждут строку
-            SelectedDistanceUnit = _preferencesService.GetUnitDistanseNumber().ToString();
-            SelectedVolumeUnit = _preferencesService.GetUnitVolumeNumber().ToString();
-            SelectedMoneyUnit = _preferencesService.GetDefaultMoney();
+            _isInitializing = true;
+            try
+            {
+                SelectedThemeKey = _themeService.GetSavedTheme().ToString();
+                SelectedDistanceUnit = _preferencesService.GetUnitDistanseNumber().ToString();
+                SelectedVolumeUnit = _preferencesService.GetUnitVolumeNumber().ToString();
+                SelectedMoneyUnit = _preferencesService.GetDefaultMoney();
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
         }
+        partial void OnSelectedThemeKeyChanged(string value)
+        {
+            if (_isInitializing || string.IsNullOrEmpty(value)) return;
 
+            if (Enum.TryParse<EAppThemeMode>(value, out var mode))
+            {
+                ApplyThemeDeferredAsync(mode);
+            }
+        }
+        private async void ApplyThemeDeferredAsync(EAppThemeMode mode)
+        {
+            // Даём анимации кнопки отыграть без блокировки главного потока
+            await Task.Delay(180);
+            _themeService.SetTheme(mode);
+        }
         partial void OnSelectedDistanceUnitChanged(string value)
         {
-            if (string.IsNullOrEmpty(value)) return;
+            if (_isInitializing || string.IsNullOrEmpty(value)) return;
 
             if (int.TryParse(value, out var distanceUnit))
             {
                 _preferencesService.SetUnitDistanse((EUnitDistance)distanceUnit);
             }
         }
-
         partial void OnSelectedVolumeUnitChanged(string value)
         {
-            if (string.IsNullOrEmpty(value)) return;
+            if (_isInitializing || string.IsNullOrEmpty(value)) return;
 
             if (int.TryParse(value, out var volumeUnit))
             {
                 _preferencesService.SetUnitVolume((EUnitVolume)volumeUnit);
             }
         }
-
         partial void OnSelectedMoneyUnitChanged(string value)
         {
-            if (string.IsNullOrEmpty(value)) return;
+            if (_isInitializing || string.IsNullOrEmpty(value)) return;
 
             _preferencesService.SetDefault("UnitMoney", value);
-        }
-        partial void OnSelectedThemeOptionChanged(ThemeOptionItem value)
-        {
-            if (_isInitializingTheme || value == null) return;
-            _themeService.SetTheme(value.Mode);
-        }
-
-        private void LoadCurrentTheme()
-        {
-            _isInitializingTheme = true;
-            var currentMode = _themeService.GetSavedTheme();
-            SelectedThemeOption = ThemeOptions.First(t => t.Mode == currentMode);
-            _isInitializingTheme = false;
         }
     }
 }

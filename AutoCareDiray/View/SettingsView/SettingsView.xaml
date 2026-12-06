@@ -1,100 +1,147 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AutoCareDiray.Controls.Behaviors"
              x:Class="AutoCareDiray.View.SettingsView.SettingsView"
-             Title="Настройки"
-             Style="{DynamicResource CustomPage}">
+             Style="{StaticResource CustomPage}">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="25" Padding="15,20,15,40">
+    <Shell.TitleView>
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Настройки" Style="{StaticResource LabelCustomPage}" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
 
-            <Label Text="Настройки приложения" FontSize="22" Margin="0,0,10,5" Style="{DynamicResource LabelCustomMain}" HorizontalOptions="Center"/>
+    <ScrollView VerticalScrollBarVisibility="Never">
+        <VerticalStackLayout Padding="16,8,16,0" Spacing="0">
 
+            <!-- ==================== ОФОРМЛЕНИЕ (ТЕМА) ==================== -->
+            <Label Text="Оформление" Style="{StaticResource LabelSectionHeader}" />
 
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Оформление" Style="{DynamicResource LabelCustomMain}" FontAttributes="Bold" />
+            <Border Style="{StaticResource BorderForEntryCard}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Тема приложения" Style="{StaticResource LabelInfoForEntry}" />
 
-                    <Picker Title="Тема приложения"
-                ItemsSource="{Binding ThemeOptions}"
-                ItemDisplayBinding="{Binding Title}"
-                SelectedItem="{Binding SelectedThemeOption}" />
+                    <Grid ColumnDefinitions="*,*,*"
+                          ColumnSpacing="10"
+                          RadioButtonGroup.GroupName="ThemeGroup"
+                          RadioButtonGroup.SelectedValue="{Binding SelectedThemeKey, Mode=TwoWay}">
+
+                        <controls:TileRadioButton Grid.Column="0"
+                                                  Content="Светлая"
+                                                  Value="Light"
+                                                  Icon="light_theme.png"
+                                                  Style="{StaticResource RadioButtonThemeTile}" />
+
+                        <controls:TileRadioButton Grid.Column="1"
+                                                  Content="Тёмная"
+                                                  Value="Dark"
+                                                  Icon="dark_theme.png"
+                                                  Style="{StaticResource RadioButtonThemeTile}" />
+
+                        <controls:TileRadioButton Grid.Column="2"
+                                                  Content="Система"
+                                                  Value="System"
+                                                  Icon="system_theme.png"
+                                                  Style="{StaticResource RadioButtonThemeTile}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Border>
 
-            <!-- ========================================== -->
-            <!-- КАРТОЧКА 1: РАССТОЯНИЕ                     -->
-            <!-- ========================================== -->
-            <VerticalStackLayout Spacing="8">
-                <Label Text="📏 Единицы расстояния" Style="{DynamicResource LabelInfoForEntry}" Margin="5,0"/>
+            <!-- ==================== ЕДИНИЦЫ ИЗМЕРЕНИЯ ==================== -->
+            <Label Text="Единицы измерения" Style="{StaticResource LabelSectionHeader}" />
 
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="10,5">
-                    <VerticalStackLayout RadioButtonGroup.GroupName="DistanceGroup" 
-                                         RadioButtonGroup.SelectedValue="{Binding SelectedDistanceUnit, Mode=TwoWay}" Spacing="0">
+            <Border Style="{StaticResource BorderForEntryCard}">
+                <VerticalStackLayout Spacing="16">
 
-                        <RadioButton Content="Километры (км)" Value="0" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                    <!-- Расстояние -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Расстояние" Style="{StaticResource LabelInfoForEntry}" />
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
-
-                        <RadioButton Content="Мили (mi)" Value="1" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                        <Border Style="{StaticResource BorderSegmentTray}">
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="4"
+                                  RadioButtonGroup.GroupName="DistanceGroup"
+                                  RadioButtonGroup.SelectedValue="{Binding SelectedDistanceUnit, Mode=TwoWay}">
+                                <RadioButton Grid.Column="0"
+                                             Content="Километры (км)"
+                                             Value="0"
+                                             Style="{StaticResource RadioButtonSegment}" />
+                                <RadioButton Grid.Column="1"
+                                             Content="Мили (mi)"
+                                             Value="1"
+                                             Style="{StaticResource RadioButtonSegment}" />
+                            </Grid>
+                        </Border>
                     </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
 
-            <!-- ========================================== -->
-            <!-- КАРТОЧКА 2: ОБЪЕМ ТОПЛИВА                  -->
-            <!-- ========================================== -->
-            <VerticalStackLayout Spacing="8">
-                <Label Text="💧 Объем топлива" Style="{DynamicResource LabelInfoForEntry}" Margin="5,0"/>
+                    <BoxView Style="{StaticResource DividerSubtle}" />
 
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="10,5">
-                    <VerticalStackLayout RadioButtonGroup.GroupName="VolumeGroup" 
-                                         RadioButtonGroup.SelectedValue="{Binding SelectedVolumeUnit, Mode=TwoWay}" Spacing="0">
+                    <!-- Объём топлива -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Объём топлива" Style="{StaticResource LabelInfoForEntry}" />
 
-                        <RadioButton Content="Литры (л)" Value="0" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
-
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
-
-                        <RadioButton Content="Галлоны (gal)" Value="1" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                        <Border Style="{StaticResource BorderSegmentTray}">
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="4"
+                                  RadioButtonGroup.GroupName="VolumeGroup"
+                                  RadioButtonGroup.SelectedValue="{Binding SelectedVolumeUnit, Mode=TwoWay}">
+                                <RadioButton Grid.Column="0"
+                                             Content="Литры (л)"
+                                             Value="0"
+                                             Style="{StaticResource RadioButtonSegment}" />
+                                <RadioButton Grid.Column="1"
+                                             Content="Галлоны (gal)"
+                                             Value="1"
+                                             Style="{StaticResource RadioButtonSegment}" />
+                            </Grid>
+                        </Border>
                     </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
 
-            <!-- ========================================== -->
-            <!-- КАРТОЧКА 3: ВАЛЮТА                         -->
-            <!-- ========================================== -->
-            <VerticalStackLayout Spacing="8">
-                <Label Text="💵 Валюта по умолчанию" Style="{DynamicResource LabelInfoForEntry}" Margin="5,0"/>
+                </VerticalStackLayout>
+            </Border>
 
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="10,5">
-                    <VerticalStackLayout RadioButtonGroup.GroupName="MoneyGroup" 
-                                         RadioButtonGroup.SelectedValue="{Binding SelectedMoneyUnit, Mode=TwoWay}" Spacing="0">
+            <!-- ==================== ВАЛЮТА (BENTO-СЕТКА 2×2) ==================== -->
+            <Label Text="Валюта по умолчанию" Style="{StaticResource LabelSectionHeader}" />
 
-                        <RadioButton Content="Рубли (₽)" Value="RUB" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+            <Grid ColumnDefinitions="*,*"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12"
+                  RowSpacing="12"
+                  Margin="0,2,0,0"
+                  RadioButtonGroup.GroupName="MoneyGroup"
+                  RadioButtonGroup.SelectedValue="{Binding SelectedMoneyUnit, Mode=TwoWay}">
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
+                <controls:TileRadioButton Grid.Row="0" Grid.Column="0"
+                                          Content="RUB"
+                                          Value="RUB"
+                                          Symbol="₽"
+                                          Subtitle="Российский рубль"
+                                          Style="{StaticResource RadioButtonCurrencyCard}" />
 
-                        <RadioButton Content="Доллары ($)" Value="USD" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                <controls:TileRadioButton Grid.Row="0" Grid.Column="1"
+                                          Content="USD"
+                                          Value="USD"
+                                          Symbol="$"
+                                          Subtitle="Доллар США"
+                                          Style="{StaticResource RadioButtonCurrencyCard}" />
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
+                <controls:TileRadioButton Grid.Row="1" Grid.Column="0"
+                                          Content="BYN"
+                                          Value="BYR"
+                                          Symbol="Br"
+                                          Subtitle="Белорусский рубль"
+                                          Style="{StaticResource RadioButtonCurrencyCard}" />
 
-                        <RadioButton Content="Белорусский рубль (Br)" Value="BYR" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
+                <controls:TileRadioButton Grid.Row="1" Grid.Column="1"
+                                          Content="EUR"
+                                          Value="EUR"
+                                          Symbol="€"
+                                          Subtitle="Евро"
+                                          Style="{StaticResource RadioButtonCurrencyCard}" />
+            </Grid>
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="10,0"/>
-
-                        <RadioButton Content="Евро (€)" Value="EUR" 
-                                     ControlTemplate="{StaticResource CustomRadioTemplate}" Margin="0,5"/>
-
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
+            <!-- Отступ под парящий TabBar -->
+            <Grid HeightRequest="110" BackgroundColor="Transparent" />
 
         </VerticalStackLayout>
     </ScrollView>
