@@ -3,292 +3,628 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.View.RepairView.CreateRepairView"
              xmlns:vm="clr-namespace:AutoCareDiray.Shared.ViewModels.RepairViewModel;assembly=AutoCareDiray.Shared"
+             xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors"
              Style="{StaticResource CustomPage}">
 
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center">
-            <Label Text="Журнал событий ТС" Style="{DynamicResource LabelCustomPage}" />
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Ремонт и ТО" Style="{DynamicResource LabelCustomPage}" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="15" Padding="15,20,15,40">
-
-            <Label Text="Добавление ремонта" FontSize="22" Margin="0,0,0,5" Style="{DynamicResource LabelCustomMain}" HorizontalOptions="Center"/>
+        <VerticalStackLayout Spacing="14" Padding="16,12,16,40">
 
             <!-- ==================================================== -->
-            <!-- КАРТОЧКА 1: ВЫБОР ИЛИ СОЗДАНИЕ ТИПА РЕМОНТА          -->
+            <!-- КАРТОЧКА 1: ТИП ОБСЛУЖИВАНИЯ (СОЗДАНИЕ / РЕД. / УД.) -->
             <!-- ==================================================== -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                <VerticalStackLayout Spacing="10">
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
 
                     <!-- Выбор существующего типа -->
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Тип обслуживания" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <Grid ColumnDefinitions="*, Auto">
-                            <Picker Grid.Column="0" Title="Выберите тип..." ItemsSource="{Binding RepairTypes}" ItemDisplayBinding="{Binding TitleRepair}" 
-                                    SelectedItem="{Binding SelectedRepairType}" Style="{DynamicResource PickerStandart}"/>
-                            <Label Grid.Column="1" Text="▼" Style="{DynamicResource LabelArrowDown}"/>
-                        </Grid>
-                        <Label Text="{Binding SelectedRepairTypeError}" Style="{DynamicResource LabelError}" IsVisible="{Binding IsSelectedRepairTypeError}"/>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Тип обслуживания" Style="{DynamicResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Picker Grid.Column="0"
+                            Title="Выберите тип..."
+                            ItemsSource="{Binding RepairTypes}"
+                            ItemDisplayBinding="{Binding TitleRepair}"
+                            SelectedItem="{Binding SelectedRepairType}"
+                            BackgroundColor="Transparent"
+                            Style="{DynamicResource PickerStandart}" />
+                                <Label Grid.Column="1"
+                           Text="▾"
+                           Style="{DynamicResource LabelArrowDown}"
+                           Margin="0"
+                           InputTransparent="True" />
+                            </Grid>
+                        </Border>
+                        <Label Text="{Binding SelectedRepairTypeError}"
+                   Style="{DynamicResource LabelError}"
+                   IsVisible="{Binding IsSelectedRepairTypeError}" />
                     </VerticalStackLayout>
 
-                    <!-- Кнопки переключения режимов -->
-                    <Button Text="+ Создать новый тип" Style="{StaticResource ButtonCustomStandartMini}" 
-                            Command="{Binding ShowMenuCreateNewRepairTypeCommand}"
-                            IsVisible="{Binding IsButtonCreateRepairType}" Margin="0,5,0,0"/>
+                    <!-- Компактная панель действий над типами ремонта -->
+                    <Grid ColumnDefinitions="*, Auto, Auto"
+              ColumnSpacing="8"
+              IsVisible="{Binding IsButtonCreateRepairType}">
 
-                    <Button Text="Отменить создание" Style="{StaticResource ButtonCustomStandartMini}" BackgroundColor="{DynamicResource PrimarySecondary}"
-                            Command="{Binding CancelCreateNewTypeRepairCommand}"
-                            IsVisible="{Binding IsCancelCreateRepairType}" Margin="0,5,0,0"/>
+                        <!-- Создать новый тип -->
+                        <Button Grid.Column="0"
+                    Text="+ Новый тип"
+                    HeightRequest="40"
+                    Padding="12,0"
+                    FontSize="13"
+                    Style="{StaticResource ButtonCustomStandartMini}"
+                    Command="{Binding ShowMenuCreateNewRepairTypeCommand}" />
 
-                    <!-- БЛОК СОЗДАНИЯ НОВОГО ТИПА (Скрыт по умолчанию) -->
-                    <VerticalStackLayout Spacing="15" IsVisible="{Binding IsCreateNewType}" Margin="0,15,0,0">
-                        <BoxView HeightRequest="1" Color="{DynamicResource BoxViewColor}" Margin="-15,0,-15,10"/>
-                        <Label Text="Создание нового типа" Style="{DynamicResource LabelCustomMain}"/>
+                        <!-- Редактировать выбранный (подключишь EditRepairTypeCommand позже) -->
+                        <Border Grid.Column="1"
+                    HeightRequest="40"
+                    Padding="12,0"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCurrentRepairType}" Value="False">
+                                    <Setter Property="Opacity" Value="0.4" />
+                                    <Setter Property="InputTransparent" Value="True" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <!-- TODO: подключить EditRepairTypeCommand
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EditRepairTypeCommand}" />
+                </Border.GestureRecognizers>
+                -->
+                            <Label Text="✎ Изменить"
+                       FontFamily="{StaticResource MontserratMedium}"
+                       FontSize="12"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                        </Border>
 
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Категория" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Grid ColumnDefinitions="*,auto">
-                                <Picker Grid.Column="0" Title="Выберите..." ItemsSource="{Binding Categories}" 
-                                        SelectedItem="{Binding SelectedCategory}" Style="{DynamicResource PickerStandart}"/>
-                                <Label Grid.Column="1" Text="▼" Style="{DynamicResource LabelArrowDown}"/>
-                            </Grid>
+                        <!-- Удалить выбранный (подключишь DeleteRepairTypeCommand позже) -->
+                        <Border Grid.Column="2"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    StrokeShape="RoundRectangle 10"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCurrentRepairType}" Value="False">
+                                    <Setter Property="Opacity" Value="0.35" />
+                                    <Setter Property="InputTransparent" Value="True" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <!-- TODO: подключить DeleteRepairTypeCommand
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding DeleteRepairTypeCommand}" />
+                </Border.GestureRecognizers>
+                -->
+                            <Label Text="✕"
+                       FontFamily="{StaticResource MontserratBold}"
+                       FontSize="14"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Кнопка отмены при открытой форме создания/редактирования -->
+                    <Button Text="Отменить"
+                HeightRequest="40"
+                Style="{StaticResource ButtonCustomStandartMini}"
+                BackgroundColor="{DynamicResource PrimarySecondary}"
+                Command="{Binding CancelCreateNewTypeRepairCommand}"
+                IsVisible="{Binding IsCancelCreateRepairType}" />
+
+                    <!-- БЛОК СОЗДАНИЯ / РЕДАКТИРОВАНИЯ ТИПА (Скрыт по умолчанию) -->
+                    <VerticalStackLayout Spacing="12" IsVisible="{Binding IsCreateNewType}" Margin="0,4,0,0">
+                        <BoxView HeightRequest="1"
+                     Color="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+
+                        <Label Text="Параметры типа обслуживания"
+                   Style="{DynamicResource LabelCustomMain}"
+                   FontSize="15" />
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Категория" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderInputField}">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Picker Grid.Column="0"
+                                Title="Выберите категорию..."
+                                ItemsSource="{Binding Categories}"
+                                SelectedItem="{Binding SelectedCategory}"
+                                BackgroundColor="Transparent"
+                                Style="{DynamicResource PickerStandart}" />
+                                    <Label Grid.Column="1"
+                               Text="▾"
+                               Style="{DynamicResource LabelArrowDown}"
+                               Margin="0"
+                               InputTransparent="True" />
+                                </Grid>
+                            </Border>
                         </VerticalStackLayout>
 
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Название ремонта" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Entry Text="{Binding TitleNewRepairType}" Placeholder="Замена колодок" Style="{DynamicResource EntryImput}"/>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Название ремонта" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderInputField}">
+                                <Entry Text="{Binding TitleNewRepairType}"
+                           Placeholder="Например, замена колодок"
+                           BackgroundColor="Transparent"
+                           Style="{DynamicResource EntryImput}" />
+                            </Border>
                         </VerticalStackLayout>
 
-                        <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
-                            <VerticalStackLayout Grid.Column="0" Spacing="5">
-                                <!-- ИСПРАВЛЕНО: Используем StringFormat для вставки км/миль в скобки -->
-                                <Label Text="{Binding MileageUnit, StringFormat='Интервал ({0})'}" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding IntervalMileageNewType}" Placeholder="15000" Keyboard="Numeric" Style="{DynamicResource EntryImput}"/>
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="6">
+                                <Label Text="{Binding MileageUnit, StringFormat='Интервал ({0})'}"
+                           Style="{DynamicResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Entry Text="{Binding IntervalMileageNewType}"
+                               Placeholder="15000"
+                               Keyboard="Numeric"
+                               BackgroundColor="Transparent"
+                               Style="{DynamicResource EntryImput}" />
+                                </Border>
                             </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="1" Spacing="5">
-                                <Label Text="Интервал (мес)" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding IntervalMonthNewType}" Placeholder="12" Keyboard="Numeric" Style="{DynamicResource EntryImput}"/>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="Интервал (мес)" Style="{DynamicResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Entry Text="{Binding IntervalMonthNewType}"
+                               Placeholder="12"
+                               Keyboard="Numeric"
+                               BackgroundColor="Transparent"
+                               Style="{DynamicResource EntryImput}" />
+                                </Border>
                             </VerticalStackLayout>
                         </Grid>
 
-                        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
-        Text="+ Сохранить тип" 
-        Style="{DynamicResource ButtonCustomStandart}" 
-        Command="{Binding CreateNewRepairTypeCommand}" 
-        Margin="0,10,0,0"/>
+                        <Button Text="Сохранить тип"
+                    Style="{DynamicResource ButtonCustomStandart}"
+                    Command="{Binding CreateNewRepairTypeCommand}"
+                    Margin="0,4,0,0" />
                     </VerticalStackLayout>
 
                 </VerticalStackLayout>
             </Border>
 
             <!-- ==================================================== -->
-            <!-- ОСТАЛЬНАЯ ФОРМА (ПОКАЗЫВАЕТСЯ ТОЛЬКО ПОСЛЕ ВЫБОРА)   -->
+            <!-- ОСТАЛЬНАЯ ФОРМА (ПОКАЗЫВАЕТСЯ ПОСЛЕ ВЫБОРА ТИПА)     -->
             <!-- ==================================================== -->
-            <VerticalStackLayout IsVisible="{Binding IsCurrentRepairType}" Spacing="15">
+            <VerticalStackLayout IsVisible="{Binding IsCurrentRepairType}" Spacing="14">
 
                 <!-- КАРТОЧКА 2: ОСНОВНЫЕ ДАННЫЕ (Дата, Пробег, Интервалы) -->
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="15,5">
-                    <VerticalStackLayout Spacing="0">
+                <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                    <VerticalStackLayout Spacing="14">
 
-                        <!-- Дата ремонта -->
-                        <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                            <Label Grid.Column="0" Text="📅" FontSize="18" VerticalOptions="Center"/>
-                            <Label Grid.Column="1" Text="Дата ремонта" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                            <DatePicker Grid.Column="2" Format="d" Date="{Binding DateRepairSelected}" MaximumDate="{Binding DateNow}" VerticalOptions="Center" />
+                        <Label Text="Основные параметры"
+                               Style="{DynamicResource LabelCustomMain}"
+                               FontSize="15" />
+
+                        <!-- Дата и Пробег в две колонки -->
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="6">
+                                <Label Text="Дата ремонта" Style="{DynamicResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <DatePicker Format="dd.MM.yyyy"
+                                                Date="{Binding DateRepairSelected}"
+                                                MaximumDate="{Binding DateNow}"
+                                                BackgroundColor="Transparent"
+                                                VerticalOptions="Center" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="Пробег при замене" Style="{DynamicResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+                                        <Entry Grid.Column="0"
+                                               Text="{Binding MileageFilled}"
+                                               Placeholder="155000"
+                                               Keyboard="Numeric"
+                                               BackgroundColor="Transparent"
+                                               Style="{DynamicResource EntryImput}" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding MileageUnit}"
+                                               Style="{DynamicResource LabelInfoMini}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
                         </Grid>
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
 
-                        <!-- Текущий пробег авто -->
-                        <Grid ColumnDefinitions="30, *, Auto" RowDefinitions="Auto, Auto" Padding="0,12">
-                            <Label Grid.Row="0" Grid.Column="0" Text="🚗" FontSize="18" VerticalOptions="Center"/>
-                            <Label Grid.Row="0" Grid.Column="1" Text="Пробег при замене" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                            <Entry Grid.Row="0" Grid.Column="2" Text="{Binding MileageFilled}" Placeholder="155000" Keyboard="Numeric" 
-                                   Style="{DynamicResource EntryImput}" WidthRequest="100" HorizontalTextAlignment="End"/>
+                        <Label Text="{Binding MileageError}"
+                               Style="{DynamicResource LabelError}"
+                               IsVisible="{Binding IsMileageError}"
+                               Margin="0,-8,0,0" />
 
-                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding MileageError}" 
-                                   Style="{DynamicResource LabelError}" IsVisible="{Binding IsMileageError}" HorizontalOptions="End"/>
-                        </Grid>
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
+                        <BoxView HeightRequest="1"
+                                 Color="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
 
-                        <!-- Интервалы обслуживания -->
-                        <VerticalStackLayout Padding="0,12" Spacing="8">
+                        <!-- Интервалы следующего обслуживания -->
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Следующее обслуживание через"
+                                   Style="{DynamicResource LabelInfoForEntry}" />
 
-                            <!-- Заголовок блока -->
-                            <Grid ColumnDefinitions="30, *">
-                                <Label Grid.Column="0" Text="⏳" FontSize="18" VerticalOptions="Center"/>
-                                <Label Grid.Column="1" Text="Следующее обслуживание через:" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                            </Grid>
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                                <Border Grid.Column="0" Style="{StaticResource BorderInputField}">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+                                        <Entry Grid.Column="0"
+                                               Text="{Binding IntervalMileageFilled}"
+                                               Placeholder="10000"
+                                               Keyboard="Numeric"
+                                               BackgroundColor="Transparent"
+                                               Style="{DynamicResource EntryImput}" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding MileageUnit}"
+                                               Style="{DynamicResource LabelInfoMini}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
 
-                            <!-- Поля ввода с подписями -->
-                            <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="30,0,0,0">
-
-                                <!-- Колонка 1: Пробег -->
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="Пробег" Style="{DynamicResource LabelSecondaryCustom}" FontSize="12"/>
-                                    <HorizontalStackLayout Spacing="5">
-                                        <Entry Text="{Binding IntervalMileageFilled}" Placeholder="10000" Keyboard="Numeric" 
-               Style="{DynamicResource EntryImput}" WidthRequest="80" HorizontalTextAlignment="Center"/>
-
-                                        <!-- ИСПРАВЛЕНО: Теперь берет единицу измерения из ViewModel -->
-                                        <Label Text="{Binding MileageUnit}" Style="{DynamicResource LabelCustomMain}" VerticalOptions="Center" FontSize="15"/>
-
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-
-                                <!-- Колонка 2: Месяцы -->
-                                <VerticalStackLayout Grid.Column="1" Spacing="2">
-                                    <Label Text="Время" Style="{DynamicResource LabelSecondaryCustom}" FontSize="12"/>
-                                    <HorizontalStackLayout Spacing="5">
-                                        <Entry Text="{Binding IntervalMonthsFilled}" Placeholder="12" Keyboard="Numeric" 
-                       Style="{DynamicResource EntryImput}" WidthRequest="60" HorizontalTextAlignment="Center"/>
-                                        <Label Text="мес" Style="{DynamicResource LabelCustomMain}" VerticalOptions="Center" FontSize="15"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-
+                                <Border Grid.Column="1" Style="{StaticResource BorderInputField}">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+                                        <Entry Grid.Column="0"
+                                               Text="{Binding IntervalMonthsFilled}"
+                                               Placeholder="12"
+                                               Keyboard="Numeric"
+                                               BackgroundColor="Transparent"
+                                               Style="{DynamicResource EntryImput}" />
+                                        <Label Grid.Column="1"
+                                               Text="мес"
+                                               Style="{DynamicResource LabelInfoMini}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
                             </Grid>
                         </VerticalStackLayout>
+
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- КАРТОЧКА 3: ЗАПЧАСТИ -->
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                    <VerticalStackLayout Spacing="10">
-                        <Label Text="⚙️ Добавление запчастей" Style="{DynamicResource LabelCustomMain}" FontSize="16"/>
+                <!-- ==================================================== -->
+                <!-- КАРТОЧКА 3: КОМПАКТНЫЕ ЗАПЧАСТИ (АККОРДЕОН + ЧЕК)    -->
+                <!-- ==================================================== -->
+                <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                    <VerticalStackLayout Spacing="12">
 
-                        <!-- Форма добавления -->
-                        <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto" RowSpacing="10" ColumnSpacing="10">
-                            <!-- Название -->
-                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Spacing="5">
-                                <Label Text="Название детали" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding CreateNamePart}" Placeholder="Стойка стабилизатора" Style="{DynamicResource EntryImput}"/>
-                            </VerticalStackLayout>
+                        <!-- Шапка: Заголовок + счётчик + кнопки Свернуть и + Добавить -->
+                        <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                   Text="Запчасти"
+                   Style="{DynamicResource LabelCustomMain}"
+                   FontSize="15"
+                   VerticalOptions="Center" />
 
-                            <!-- Артикул -->
-                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="5">
-                                <Label Text="Артикул" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding CreateArticleNumberPart}" Placeholder="51320" Style="{DynamicResource EntryImput}"/>
-                            </VerticalStackLayout>
+                            <!-- Бейдж количества запчастей -->
+                            <Border Grid.Column="1"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,2"
+                    VerticalOptions="Center"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
+                                <Label Text="{Binding ListSpareParts.Count, FallbackValue=0}"
+                       FontFamily="{StaticResource MontserratBold}"
+                       FontSize="12"
+                       TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                            </Border>
 
-                            <!-- Стоимость + Валюта -->
-                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="5">
-                                <Label Text="Стоимость" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <HorizontalStackLayout Spacing="5">
-                                    <Entry Text="{Binding CreateCostPart}" Keyboard="Numeric" Placeholder="2040" Style="{DynamicResource EntryImput}" HorizontalOptions="FillAndExpand"/>
-                                    <Picker ItemsSource="{Binding CurrencyPicker}" SelectedItem="{Binding SelectedCurrencySignPart}" 
-                                            Style="{DynamicResource PickerStandart}" WidthRequest="50" HorizontalTextAlignment="Center"/>
-                                </HorizontalStackLayout>
-                            </VerticalStackLayout>
+                            <!-- Кнопка сворачивания/разворачивания длинного списка -->
+                            <Button x:Name="TogglePartsListBtn"
+                    Grid.Column="2"
+                    Text="Свернуть ▴"
+                    FontSize="12"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    Padding="4,0"
+                    Clicked="OnTogglePartsListClicked" />
 
-                            <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="+ Добавить в список" 
-        Style="{DynamicResource ButtonCustomStandartMiniGold}" 
-        Command="{Binding CreateSparePartCommand}" 
-        Margin="0,10,0,0"/>
+                            <!-- Кнопка открытия компактной формы добавления -->
+                            <Button x:Name="ToggleAddPartFormBtn"
+                    Grid.Column="3"
+                    Text="+ Добавить"
+                    HeightRequest="34"
+                    Padding="12,0"
+                    FontSize="12"
+                    Style="{DynamicResource ButtonCustomStandartMiniGold}"
+                    VerticalOptions="Center"
+                    Clicked="OnToggleAddPartFormClicked" />
                         </Grid>
 
-                        <!-- Список добавленных запчастей -->
-                        <CollectionView ItemsSource="{Binding ListSpareParts, Mode=TwoWay}" SelectedItem="{Binding SelectedSparePart}" SelectionMode="None" Margin="0,10">
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Padding="10,5">
-                                        <Border Style="{DynamicResource BorderForCollectionView}">
-                                            <Grid ColumnDefinitions="*, Auto, Auto" Style="{DynamicResource GridForCardList}" Padding="15,10">
-                                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
-                                                    <Label Text="{Binding NamePart}" Style="{DynamicResource LabelCustomMain}" FontSize="14"/>
-                                                    <Label Text="{Binding ArticleNumberPart}" Style="{DynamicResource LabelSecondaryCustom}" FontSize="12"/>
+                        <!-- Скрытая по умолчанию форма добавления новой запчасти -->
+                        <Border x:Name="AddPartFormContainer"
+                IsVisible="False"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="1"
+                Padding="12"
+                BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                Stroke="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}">
+                            <VerticalStackLayout Spacing="10">
+
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Entry Text="{Binding CreateNamePart}"
+                           Placeholder="Название детали (например, фильтр масляный)"
+                           BackgroundColor="Transparent"
+                           Style="{DynamicResource EntryImput}" />
+                                </Border>
+
+                                <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                                    <Border Grid.Column="0" Style="{StaticResource BorderInputField}">
+                                        <Entry Text="{Binding CreateArticleNumberPart}"
+                               Placeholder="Артикул"
+                               BackgroundColor="Transparent"
+                               Style="{DynamicResource EntryImput}" />
+                                    </Border>
+
+                                    <Border Grid.Column="1" Style="{StaticResource BorderInputField}" Padding="10,0,2,0">
+                                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="2">
+                                            <Entry Grid.Column="0"
+                                   Text="{Binding CreateCostPart}"
+                                   Keyboard="Numeric"
+                                   Placeholder="Цена"
+                                   BackgroundColor="Transparent"
+                                   Style="{DynamicResource EntryImput}" />
+                                            <Picker Grid.Column="1"
+                                    ItemsSource="{Binding CurrencyPicker}"
+                                    SelectedItem="{Binding SelectedCurrencySignPart}"
+                                    BackgroundColor="Transparent"
+                                    Style="{DynamicResource PickerStandart}"
+                                    WidthRequest="42"
+                                    HorizontalTextAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <Button Text="Добавить в чек"
+                        HeightRequest="40"
+                        Style="{DynamicResource ButtonCustomStandartMiniGold}"
+                        Command="{Binding CreateSparePartCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Компактный список-чек (одна строка на позицию) -->
+                        <Border x:Name="PartsListContainer"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="1"
+                Padding="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                Stroke="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding ListSpareParts}" Spacing="0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <VerticalStackLayout Spacing="0">
+                                            <Grid ColumnDefinitions="*, Auto, Auto"
+                                  ColumnSpacing="8"
+                                  Padding="12,8">
+                                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="1">
+                                                    <Label Text="{Binding NamePart}"
+                                           Style="{DynamicResource LabelCustomMain}"
+                                           FontSize="13"
+                                           LineBreakMode="TailTruncation" />
+                                                    <Label Text="{Binding ArticleNumberPart}"
+                                           Style="{DynamicResource LabelInfoMini}"
+                                           FontSize="11"
+                                           LineBreakMode="TailTruncation" />
                                                 </VerticalStackLayout>
 
-                                                <Label Grid.Column="1" Text="{Binding DisplayCist}" VerticalOptions="Center" Style="{DynamicResource LabelCustomMain}" FontSize="14" Margin="0,0,10,0"/>
+                                                <Label Grid.Column="1"
+                                       Text="{Binding DisplayCost}"
+                                       VerticalOptions="Center"
+                                       FontFamily="{StaticResource MontserratBold}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
 
-                                                <ImageButton Grid.Column="2" Style="{DynamicResource ImageKebab}" Source="dots_image.png"  
-                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateRepairViewModel}}, Path=ShowOptionsCommand}"
-                                                             CommandParameter="{Binding .}"/>
+                                                <ImageButton Grid.Column="2"
+                                             Style="{DynamicResource ImageKebab}"
+                                             Source="dots_image.png"
+                                             WidthRequest="24"
+                                             HeightRequest="24"
+                                             VerticalOptions="Center"
+                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateRepairViewModel}}, Path=ShowOptionsCommand}"
+                                             CommandParameter="{Binding .}" />
                                             </Grid>
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                        </CollectionView>
+
+                                            <BoxView HeightRequest="1"
+                                     Margin="12,0"
+                                     Opacity="0.45"
+                                     Color="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </Border>
+
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- КАРТОЧКА 4: РАБОТЫ И СТОИМОСТЬ -->
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                    <VerticalStackLayout Spacing="15">
+                <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                    <VerticalStackLayout Spacing="14">
 
-                        <!-- Где выполнялись работы -->
-                        <VerticalStackLayout Spacing="5">
-                            <Label Style="{DynamicResource LabelInfoForEntry}" Text="Кто выполнял работы?"/>
-                            <VerticalStackLayout RadioButtonGroup.GroupName="Job" RadioButtonGroup.SelectedValue="{Binding SelectedJob, Mode=TwoWay}" Spacing="5">
-                                <RadioButton x:Name="ServiceButton" Content="В сервисе" Value="Сервис" />
-                                <RadioButton Content="Самостоятельно" Value="Самостоятельно"/>
-                                <Label Text="{Binding JobError}" Style="{DynamicResource LabelError}" IsVisible="{Binding IsJobError}"/>
-                            </VerticalStackLayout>
+                        <Label Text="Работы и стоимость"
+                               Style="{DynamicResource LabelCustomMain}"
+                               FontSize="15" />
+
+                        <!-- Кто выполнял работы (чипы с жидким растяжением) -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Кто выполнял работы?" Style="{DynamicResource LabelInfoForEntry}" />
+
+                            <Grid Padding="0,2">
+                                <!-- Слой 1: жидкая янтарная капсула -->
+                                <Border x:Name="JobSelectionIndicator"
+                Style="{StaticResource BorderVehicleIndicator}"
+                HorizontalOptions="Start"
+                VerticalOptions="Fill"
+                Opacity="0"
+                InputTransparent="True" />
+
+                                <!-- Слой 2: чипы выбора + Behavior -->
+                                <HorizontalStackLayout Spacing="8">
+                                    <HorizontalStackLayout.Behaviors>
+                                        <behaviors:JumpingChipSelectionBehavior
+                    SelectedItem="{Binding SelectedJob}"
+                    Indicator="{x:Reference JobSelectionIndicator}" />
+                                    </HorizontalStackLayout.Behaviors>
+
+                                    <!-- Чип 1: В сервисе -->
+                                    <Border BindingContext="Сервис"
+                    Style="{StaticResource BorderVehicleChip}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateRepairViewModel}}, Path=SelectJobCommand}"
+                        CommandParameter="Сервис" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="В сервисе"
+                       Style="{StaticResource LabelVehicleChip}"
+                       VerticalOptions="Center" />
+                                    </Border>
+
+                                    <!-- Чип 2: Самостоятельно -->
+                                    <Border BindingContext="Самостоятельно"
+                    Style="{StaticResource BorderVehicleChip}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateRepairViewModel}}, Path=SelectJobCommand}"
+                        CommandParameter="Самостоятельно" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Самостоятельно"
+                       Style="{StaticResource LabelVehicleChip}"
+                       VerticalOptions="Center" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </Grid>
+
+                            <Label Text="{Binding JobError}"
+           Style="{DynamicResource LabelError}"
+           IsVisible="{Binding IsJobError}" />
                         </VerticalStackLayout>
 
-                        <!-- Название сервиса -->
-                        <VerticalStackLayout Spacing="5" IsVisible="{Binding Source={x:Reference ServiceButton},Path=IsChecked}">
-                            <Label Text="Название сервиса" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Entry Text="{Binding ServiceName}" Placeholder="Автосервис Игорек" Style="{DynamicResource EntryImput}"/>
+                        <!-- Название сервиса (показывается только при выборе "Сервис") -->
+                        <VerticalStackLayout Spacing="6" IsVisible="False">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout"
+                     Binding="{Binding SelectedJob}"
+                     Value="Сервис">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="Название сервиса" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderInputField}">
+                                <Entry Text="{Binding ServiceName}"
+               Placeholder="Автосервис Игорек"
+               BackgroundColor="Transparent"
+               Style="{DynamicResource EntryImput}" />
+                            </Border>
                         </VerticalStackLayout>
 
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="0"/>
+                        <!-- Стоимость работ -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Стоимость работ" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderInputField}" Padding="12,0,4,0">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+                                    <Entry Grid.Column="0"
+                                           Text="{Binding CostFilled}"
+                                           Placeholder="3500"
+                                           Keyboard="Numeric"
+                                           BackgroundColor="Transparent"
+                                           Style="{DynamicResource EntryImput}" />
+                                    <Picker Grid.Column="1"
+                                            ItemsSource="{Binding CurrencyPicker}"
+                                            SelectedItem="{Binding SelectedCurrencySignAllCost}"
+                                            BackgroundColor="Transparent"
+                                            Style="{DynamicResource PickerStandart}"
+                                            WidthRequest="50"
+                                            HorizontalTextAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Label Text="{Binding CostError}"
+                                   Style="{DynamicResource LabelError}"
+                                   IsVisible="{Binding IsCostError}" />
+                        </VerticalStackLayout>
 
-                        <!-- Итоговая стоимость работ -->
-                        <Grid ColumnDefinitions="30, *, Auto" RowDefinitions="Auto, Auto" Padding="0,5">
-                            <Label Grid.Row="0" Grid.Column="0" Text="💰" FontSize="18" VerticalOptions="Center"/>
-                            <Label Grid.Row="0" Grid.Column="1" Text="Стоимость работ" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-
-                            <HorizontalStackLayout Grid.Row="0" Grid.Column="2" Spacing="5" HorizontalOptions="End" VerticalOptions="Center">
-                                <Entry Text="{Binding CostFilled}" Placeholder="3500" Keyboard="Numeric" 
-                                       Style="{DynamicResource EntryImput}" WidthRequest="100" HorizontalTextAlignment="End"/>
-                                <Picker ItemsSource="{Binding CurrencyPicker}" SelectedItem="{Binding SelectedCurrencySignAllCost}" 
-                                        Style="{DynamicResource PickerStandart}" WidthRequest="50" HorizontalTextAlignment="Center"/>
-                            </HorizontalStackLayout>
-
-                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding CostError}" 
-                                   Style="{DynamicResource LabelError}" IsVisible="{Binding IsCostError}" HorizontalOptions="End" Margin="0,5,0,0"/>
-                        </Grid>
-
-                        <BoxView Style="{DynamicResource BoxViewCustom}" Margin="0"/>
-
-                        <!-- Описание работ -->
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Описание выполненных работ" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Editor Text="{Binding DescriptionFilled}" Placeholder="Что именно сделали..." HeightRequest="80" Style="{DynamicResource EditorStandart}"/>
+                        <!-- Описание выполненных работ -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Описание выполненных работ" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderEditorField}">
+                                <Editor Text="{Binding DescriptionFilled}"
+                                        Placeholder="Что именно сделали..."
+                                        HeightRequest="84"
+                                        BackgroundColor="Transparent"
+                                        Style="{DynamicResource EditorStandart}" />
+                            </Border>
                         </VerticalStackLayout>
 
                         <!-- Комментарий мастера -->
-                        <VerticalStackLayout Spacing="5" IsVisible="{Binding Source={x:Reference ServiceButton},Path=IsChecked}">
-                            <Label Text="Комментарий мастера" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Editor Text="{Binding CommentMechanic}" Placeholder="Рекомендации..." HeightRequest="60" Style="{DynamicResource EditorStandart}"/>
+                        <VerticalStackLayout Spacing="6" IsVisible="False">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout"
+                     Binding="{Binding SelectedJob}"
+                     Value="Сервис">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="Комментарий мастера" Style="{DynamicResource LabelInfoForEntry}" />
+                            <Border Style="{StaticResource BorderEditorField}">
+                                <Editor Text="{Binding CommentMechanic}"
+                Placeholder="Рекомендации..."
+                HeightRequest="68"
+                BackgroundColor="Transparent"
+                Style="{DynamicResource EditorStandart}" />
+                            </Border>
                         </VerticalStackLayout>
-
                     </VerticalStackLayout>
                 </Border>
 
                 <!-- КАРТОЧКА 5: ФОТОГРАФИИ ЧЕКОВ -->
-                <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                    <VerticalStackLayout Spacing="10">
-                        <Grid ColumnDefinitions="*, Auto">
-                            <Label Grid.Column="0" Text="📸 Фото чеков/заказ-нарядов" Style="{DynamicResource LabelCustomMain}" FontSize="15" VerticalOptions="Center"/>
-                            <Button Grid.Column="1" Text="Прикрепить" Style="{DynamicResource ButtonCustomStandartMiniGold}" Command="{Binding AttachPhotoCommand}"/>
+                <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Чеки и заказ-наряды"
+                                       Style="{DynamicResource LabelCustomMain}"
+                                       FontSize="15" />
+                                <Label Text="Прикрепите фото для истории"
+                                       Style="{DynamicResource LabelInfoMini}" />
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="1"
+                                    Text="+ Фото"
+                                    Style="{DynamicResource ButtonCustomStandartMiniGold}"
+                                    Command="{Binding AttachPhotoCommand}"
+                                    VerticalOptions="Center" />
                         </Grid>
 
-                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,5,0,0" HeightRequest="110">
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding AttachedPhotos}" Spacing="10">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Border WidthRequest="100" HeightRequest="100" Padding="0" Style="{DynamicResource BorderForCardImage}">
+                                        <Border WidthRequest="100"
+                                                HeightRequest="100"
+                                                Padding="0"
+                                                StrokeShape="RoundRectangle 12"
+                                                Style="{DynamicResource BorderForCardImage}">
                                             <Grid>
                                                 <Image Source="{Binding .}" Aspect="AspectFill" />
-                                                <Button Text="✕" TextColor="White" BackgroundColor="#80000000" 
-                                                        WidthRequest="30" HeightRequest="30" Padding="0"
-                                                        CornerRadius="15" HorizontalOptions="End" VerticalOptions="Start" Margin="5"
+                                                <Button Text="✕"
+                                                        TextColor="White"
+                                                        FontSize="12"
+                                                        BackgroundColor="#B3000000"
+                                                        WidthRequest="26"
+                                                        HeightRequest="26"
+                                                        Padding="0"
+                                                        CornerRadius="13"
+                                                        HorizontalOptions="End"
+                                                        VerticalOptions="Start"
+                                                        Margin="6"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateRepairViewModel}}, Path=DeleteAttachPhotoCommand}"
-                                                        CommandParameter="{Binding .}"/>
+                                                        CommandParameter="{Binding .}" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -299,11 +635,14 @@
                 </Border>
 
                 <!-- Ошибки и Сохранение -->
-                <Label Text="{Binding StatusMessage}" Style="{DynamicResource LabelError}" HorizontalOptions="Center"/>
+                <Label Text="{Binding StatusMessage}"
+                       Style="{DynamicResource LabelError}"
+                       HorizontalOptions="Center" />
 
-                <VerticalStackLayout Padding="0,10,0,20">
-                    <Button Text="{Binding ButtonName}" Style="{StaticResource ButtonCustomStandart}" Command="{Binding ProcessingRepairCommand}"/>
-                </VerticalStackLayout>
+                <Button Text="{Binding ButtonName}"
+                        Style="{StaticResource ButtonCustomStandart}"
+                        Command="{Binding ProcessingRepairCommand}"
+                        Margin="0,4,0,20" />
 
             </VerticalStackLayout>
 

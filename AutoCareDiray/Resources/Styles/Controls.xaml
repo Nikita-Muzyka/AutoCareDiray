@@ -535,6 +535,17 @@
 
     <!-- ==================== ОБЩИЕ КОНТЕЙНЕРЫ (ДЛЯ ВСЕХ СТРАНИЦ) ==================== -->
 
+    <!-- Контейнер для многострочных полей (Editor) -->
+    <Style TargetType="Border" x:Key="BorderEditorField">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+    </Style>
+
     <Style TargetType="Border" x:Key="BorderForEntryCard">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBgLight}, Dark={StaticResource CardBgDark}}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 18" />
@@ -627,18 +638,6 @@
 
     <!-- ==================== КОМПОНЕНТЫ ФОРМ ==================== -->
 
-    <!-- Контейнер-капсула для любого поля ввода (Entry, Picker, DatePicker) -->
-    <Style TargetType="Border" x:Key="BorderInputField">
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="HeightRequest" Value="52" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="BackgroundColor"
-            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
-        <Setter Property="Stroke"
-            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
-    </Style>
-
     <!-- Круглый акцентный бейдж поверх фото (показывает, что фото можно выбрать/сменить) -->
     <Style TargetType="Border" x:Key="BorderPhotoBadge">
         <Setter Property="WidthRequest" Value="38" />
@@ -653,28 +652,18 @@
             Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
     </Style>
 
-    <!-- Стандартный Picker для форм (внутри BorderInputField) -->
-    <Style TargetType="Picker" x:Key="PickerStandart">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="VerticalOptions" Value="Fill" />
-        <Setter Property="VerticalTextAlignment" Value="Center" />
-        <Setter Property="HorizontalOptions" Value="Fill" />
-        <Setter Property="TextColor"
-            Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-        <Setter Property="TitleColor"
-            Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+    <Style TargetType="Border" x:Key="BorderInputField">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="HeightRequest" Value="46" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
     </Style>
 
-    <!-- Стандартный DatePicker для форм (внутри BorderInputField) -->
-    <Style TargetType="DatePicker" x:Key="DatePickerStandard">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="HorizontalOptions" Value="Fill" />
-        <Setter Property="TextColor"
-            Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-    </Style>
+
 
     <!-- Адаптивный сегментный RadioButton-чип (растягивается ровно по колонкам Grid) -->
     <Style TargetType="RadioButton" x:Key="RadioButtonChip">

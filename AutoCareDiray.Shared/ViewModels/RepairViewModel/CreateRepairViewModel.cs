@@ -332,6 +332,14 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 await _navigationService.GoToBack();
             }
         }
+        [RelayCommand]
+        private void SelectJob(string? job)
+        {
+            if (string.IsNullOrEmpty(job) || SelectedJob == job)
+                return;
+
+            SelectedJob = job;
+        }
 
         #endregion
 

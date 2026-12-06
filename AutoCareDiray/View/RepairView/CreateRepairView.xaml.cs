@@ -36,4 +36,16 @@ public partial class CreateRepairView : ContentPage, IQueryAttributable
         }
     }
 
+    private void OnToggleAddPartFormClicked(object? sender, EventArgs e)
+    {
+        AddPartFormContainer.IsVisible = !AddPartFormContainer.IsVisible;
+        ToggleAddPartFormBtn.Text = AddPartFormContainer.IsVisible ? "Готово" : "+ Добавить";
+    }
+
+    private void OnTogglePartsListClicked(object? sender, EventArgs e)
+    {
+        PartsListContainer.IsVisible = !PartsListContainer.IsVisible;
+        TogglePartsListBtn.Text = PartsListContainer.IsVisible ? "Свернуть ▴" : "Показать ▾";
+    }
+
 }
