@@ -62,4 +62,119 @@
 
 
 
+    <!-- ===================================================== -->
+    <!-- 1. ПОВЕРХНОСТИ И ФОН (60% + 30% интерфейса)            -->
+    <!-- ===================================================== -->
+    <Color x:Key="PageBgLight">#F3F5F9</Color>
+    <Color x:Key="PageBgDark">#0B0D12</Color>
+
+    <Color x:Key="CardBgLight">#FFFFFF</Color>
+    <Color x:Key="CardBgDark">#141821</Color>
+
+    <!-- Поля ввода, чипы, вложенные блоки, нижняя шторка -->
+    <Color x:Key="SurfaceElevatedLight">#ECEFF5</Color>
+    <Color x:Key="SurfaceElevatedDark">#1C2230</Color>
+
+    <!-- Тонкие обводки карточек (1px) и разделители -->
+    <Color x:Key="BorderSubtleLight">#E1E6EF</Color>
+    <Color x:Key="BorderSubtleDark">#252D3D</Color>
+
+    <Color x:Key="DividerLight">#E8ECF3</Color>
+    <Color x:Key="DividerDark">#1F2635</Color>
+
+    <!-- ===================================================== -->
+    <!-- 2. ГЛАВНЫЙ АКЦЕНТ — SIGNAL AMBER (10% интерфейса)      -->
+    <!-- ===================================================== -->
+    <Color x:Key="AccentPrimaryLight">#D9620B</Color>
+    <Color x:Key="AccentPrimaryDark">#F59E0B</Color>
+
+    <Color x:Key="AccentPressedLight">#B85006</Color>
+    <Color x:Key="AccentPressedDark">#FBBF24</Color>
+
+    <!-- Текст на главной акцентной кнопке -->
+    <Color x:Key="TextOnAccentLight">#FFFFFF</Color>
+    <Color x:Key="TextOnAccentDark">#0B0D12</Color>
+
+    <!-- Полупрозрачная подложка под активные чипы и бейджи -->
+    <Color x:Key="AccentSoftLight">#1AD9620B</Color>
+    <Color x:Key="AccentSoftDark">#26F59E0B</Color>
+
+    <!-- Вторичный технологичный акцент (вторичные кнопки, ссылки) -->
+    <Color x:Key="AccentSecondaryLight">#1E293B</Color>
+    <Color x:Key="AccentSecondaryDark">#38BDF8</Color>
+
+    <!-- ===================================================== -->
+    <!-- 3. ТЕКСТ                                               -->
+    <!-- ===================================================== -->
+    <Color x:Key="TextPrimaryLight">#111622</Color>
+    <Color x:Key="TextPrimaryDark">#F3F5F9</Color>
+
+    <Color x:Key="TextSecondaryLight">#5D6679</Color>
+    <Color x:Key="TextSecondaryDark">#94A0B8</Color>
+
+    <Color x:Key="TextMutedLight">#949DAE</Color>
+    <Color x:Key="TextMutedDark">#626E84</Color>
+
+    <!-- ===================================================== -->
+    <!-- 4. ПОЛЯ ВВОДА И КНОПКИ (DISABLED)                      -->
+    <!-- ===================================================== -->
+    <Color x:Key="InputBgLight">#F6F8FB</Color>
+    <Color x:Key="InputBgDark">#1A202D</Color>
+
+    <Color x:Key="InputBorderLight">#DCE2EC</Color>
+    <Color x:Key="InputBorderDark">#2A3346</Color>
+
+    <Color x:Key="ButtonDisabledBgLight">#D5DBE6</Color>
+    <Color x:Key="ButtonDisabledBgDark">#242B3A</Color>
+
+    <Color x:Key="ButtonDisabledTextLight">#8C96A9</Color>
+    <Color x:Key="ButtonDisabledTextDark">#59647A</Color>
+
+    <!-- ===================================================== -->
+    <!-- 5. НАВИГАЦИЯ (БЕЗ КРАСНОЙ ШАПКИ)                       -->
+    <!-- ===================================================== -->
+    <Color x:Key="NavBarBgLight">#F3F5F9</Color>
+    <Color x:Key="NavBarBgDark">#0B0D12</Color>
+
+    <Color x:Key="TabBarBgLight">#FFFFFF</Color>
+    <Color x:Key="TabBarBgDark">#11151E</Color>
+
+    <Color x:Key="TabUnselectedLight">#8B95A8</Color>
+    <Color x:Key="TabUnselectedDark">#636F85</Color>
+
+    <!-- ===================================================== -->
+    <!-- 6. СЕМАНТИКА: СТАТУСЫ, ОШИБКИ И КАТЕГОРИИ АВТО         -->
+    <!-- ===================================================== -->
+    <!-- Ошибки и суммы расходов -->
+    <Color x:Key="DangerLight">#DC2626</Color>
+    <Color x:Key="DangerDark">#F87171</Color>
+    <Color x:Key="DangerSoftLight">#1ADC2626</Color>
+    <Color x:Key="DangerSoftDark">#24F87171</Color>
+
+    <!-- Предупреждение (скоро ТО / истекает ОСАГО) -->
+    <Color x:Key="WarningLight">#D97706</Color>
+    <Color x:Key="WarningDark">#FBBF24</Color>
+    <Color x:Key="WarningSoftLight">#1AD97706</Color>
+    <Color x:Key="WarningSoftDark">#24FBBF24</Color>
+
+    <!-- Всё в порядке / выполнено -->
+    <Color x:Key="SuccessLight">#059669</Color>
+    <Color x:Key="SuccessDark">#34D399</Color>
+    <Color x:Key="SuccessSoftLight">#1A059669</Color>
+    <Color x:Key="SuccessSoftDark">#2434D399</Color>
+
+    <!-- Фиксированные цвета категорий (Журнал + Графики + PDF) -->
+    <Color x:Key="CatFuel">#F59E0B</Color>
+    <Color x:Key="CatFuelSoft">#22F59E0B</Color>
+
+    <Color x:Key="CatRepair">#EF4444</Color>
+    <Color x:Key="CatRepairSoft">#22EF4444</Color>
+
+    <Color x:Key="CatExpense">#3B82F6</Color>
+    <Color x:Key="CatExpenseSoft">#223B82F6</Color>
+
+    <!-- Мягкие тени -->
+    <Color x:Key="ShadowColorLight">#14111622</Color>
+    <Color x:Key="ShadowColorDark">#66000000</Color>
+
 </ResourceDictionary>

@@ -7,11 +7,19 @@ namespace AutoCareDiray
     public partial class App : Application
     {
         private readonly IDataService _dataService;
-        public App(IDataService dataService)
+        private readonly IThemeService _themeService;
+
+        public App(IDataService dataService, IThemeService themeService)
         {
-            _dataService = dataService;
             InitializeComponent();
-            Application.Current.UserAppTheme = AppTheme.Light;
+
+            _dataService = dataService;
+            _themeService = themeService;
+
+            // Применяем тему сразу при инициализации App
+            _themeService.ApplySavedTheme();
+
+            RequestedThemeChanged += (s, e) => _themeService.UpdateSystemBars();
         }
 
 
@@ -41,6 +49,7 @@ namespace AutoCareDiray
 
             // 2. Только потом создаём AppShell и окно
             var window = new Window(new AppShell());
+            window.Created += (s, e) => _themeService.UpdateSystemBars();
             return window;
         }
     }

@@ -10,6 +10,18 @@
 
             <Label Text="Настройки приложения" FontSize="22" Margin="0,0,10,5" Style="{DynamicResource LabelCustomMain}" HorizontalOptions="Center"/>
 
+
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Оформление" Style="{DynamicResource LabelCustomMain}" FontAttributes="Bold" />
+
+                    <Picker Title="Тема приложения"
+                ItemsSource="{Binding ThemeOptions}"
+                ItemDisplayBinding="{Binding Title}"
+                SelectedItem="{Binding SelectedThemeOption}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- ========================================== -->
             <!-- КАРТОЧКА 1: РАССТОЯНИЕ                     -->
             <!-- ========================================== -->

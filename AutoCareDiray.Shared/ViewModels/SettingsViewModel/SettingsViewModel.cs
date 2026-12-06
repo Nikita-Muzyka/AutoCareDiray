@@ -7,6 +7,8 @@ namespace AutoCareDiray.Shared.ViewModels.SettingsViewModel
     public partial class SettingsViewModel : ObservableObject
     {
         private readonly IPreferencesService _preferencesService;
+        private readonly IThemeService _themeService;
+        public record ThemeOptionItem(EAppThemeMode Mode, string Title);
 
         [ObservableProperty]
         private string selectedDistanceUnit;
@@ -16,12 +18,22 @@ namespace AutoCareDiray.Shared.ViewModels.SettingsViewModel
 
         [ObservableProperty]
         private string selectedMoneyUnit;
+        [ObservableProperty]
+        private ThemeOptionItem selectedThemeOption;
 
-        public SettingsViewModel(IPreferencesService preferences)
+        private bool _isInitializingTheme;
+
+        public List<ThemeOptionItem> ThemeOptions { get; } = new()
+{
+    new(EAppThemeMode.System, "Системная (как на телефоне)"),
+    new(EAppThemeMode.Light, "Светлая"),
+    new(EAppThemeMode.Dark, "Тёмная")
+};
+
+        public SettingsViewModel(IPreferencesService preferences,IThemeService them)
         {
             _preferencesService = preferences;
-
-            // Просто вызываем наш метод при создании ViewModel
+            _themeService = them;
             InitializeAsync();
         }
 
@@ -61,6 +73,19 @@ namespace AutoCareDiray.Shared.ViewModels.SettingsViewModel
             if (string.IsNullOrEmpty(value)) return;
 
             _preferencesService.SetDefault("UnitMoney", value);
+        }
+        partial void OnSelectedThemeOptionChanged(ThemeOptionItem value)
+        {
+            if (_isInitializingTheme || value == null) return;
+            _themeService.SetTheme(value.Mode);
+        }
+
+        private void LoadCurrentTheme()
+        {
+            _isInitializingTheme = true;
+            var currentMode = _themeService.GetSavedTheme();
+            SelectedThemeOption = ThemeOptions.First(t => t.Mode == currentMode);
+            _isInitializingTheme = false;
         }
     }
 }

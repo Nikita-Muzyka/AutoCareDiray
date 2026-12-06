@@ -38,6 +38,12 @@ namespace AutoCareDiray
                 .UseMauiApp<App>()
                  .UseMauiCommunityToolkit()
                  .UseMicrocharts()
+                 .ConfigureMauiHandlers(handlers =>
+                 {
+#if ANDROID
+                     handlers.AddHandler<Shell, AutoCareDiray.Platforms.Android.CustomShellRenderer>();
+#endif
+                 })
                  .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -52,6 +58,7 @@ namespace AutoCareDiray
                     fonts.AddFont("Montserrat-Light.ttf", "MontserratLight");
                     fonts.AddFont("Montserrat-Italic.ttf", "MontserratItalic");
                 });
+
 
           
 
@@ -96,6 +103,8 @@ namespace AutoCareDiray
 #endif
             });
 
+
+
             #endregion
 
             #region Sqlite
@@ -135,6 +144,9 @@ namespace AutoCareDiray
             #region DI
 
             //builder.Services.AddScoped<IApiService, ApiService>();
+
+            builder.Services.AddSingleton<IThemeService, AutoCareDiray.Service.ThemeService.ThemeService>();
+
             builder.Services.AddScoped<IDataService,DataService>();
             builder.Services.AddTransient<IDialogService,DialogService>();
             builder.Services.AddTransient<IValidatorService, ValidatorService>();

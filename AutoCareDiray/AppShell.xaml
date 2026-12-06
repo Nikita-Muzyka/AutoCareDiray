@@ -8,36 +8,60 @@
     xmlns:journalView="clr-namespace:AutoCareDiray.View.JournalEventView"
     xmlns:graphs="clr-namespace:AutoCareDiray.View.GraphsView"
     Title="AutoCareDiray"
-    Style="{StaticResource CustomTabBar}">
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarHasShadow="False">
 
+    <Shell.Resources>
+        <Style TargetType="TabBar">
+            <Setter Property="Shell.TabBarBackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource TabBarBgLight}, Dark={StaticResource TabBarBgDark}}" />
+
+            <!-- Цвет активной иконки и текста (Signal Amber) -->
+            <Setter Property="Shell.TabBarForegroundColor"
+                    Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+            <Setter Property="Shell.TabBarTitleColor"
+                    Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+
+            <!-- Цвет неактивных вкладок -->
+            <Setter Property="Shell.TabBarUnselectedColor"
+                    Value="{AppThemeBinding Light={StaticResource TabUnselectedLight}, Dark={StaticResource TabUnselectedDark}}" />
+        </Style>
+
+        <!-- Верхняя шапка сливается с фоном страницы (убираем красную полосу) -->
+        <Style TargetType="Shell" ApplyToDerivedTypes="True">
+            <Setter Property="Shell.BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource NavBarBgLight}, Dark={StaticResource NavBarBgDark}}" />
+            <Setter Property="Shell.TitleColor"
+                    Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <Setter Property="Shell.ForegroundColor"
+                    Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        </Style>
+    </Shell.Resources>
 
     <TabBar>
-
-        <Tab Title="Авто"
-             Route="ListVehicle"
-             Icon="car_icon.png">
+        <Tab 
+         Route="ListVehicle"
+         Icon="car_garage_tbar.png">
             <ShellContent ContentTemplate="{DataTemplate vehicleView:ListVehicleView}"/>
         </Tab>
 
-        <Tab Title="Журнал Событий"
-             Route="JournalEvent"
-             Icon="journalevent_icon.png">
+        <Tab 
+         Route="JournalEvent"
+         Icon="journal_tbar.png">
             <ShellContent ContentTemplate="{DataTemplate journalView:JournalEventView}"/>
         </Tab>
 
-        <Tab Title="Графики"
-             Route="Graphs"
-             Icon="graph_icon.png">
+        <Tab 
+         Route="Graphs"
+         Icon="graph_tbar.png">
             <ShellContent ContentTemplate="{DataTemplate graphs:GraphsView}"/>
         </Tab>
 
-        <Tab Title="Настройки"
-             Route="Settings"
-             Icon="settings_icon.png">
+        <Tab 
+         Route="Settings"
+         Icon="setting_tbar.png">
             <ShellContent ContentTemplate="{DataTemplate settings:SettingsView}"/>
         </Tab>
-
     </TabBar>
-    
-    
+
 </Shell>
