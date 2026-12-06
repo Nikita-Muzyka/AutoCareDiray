@@ -4,7 +4,47 @@
     <color name="colorPrimaryDark">#2B0B98</color>
     <color name="colorAccent">#2B0B98</color>-->
 
-	<color name="colorPrimary">#E53935</color>
-    <color name="colorPrimaryDark">#E53935</color>
-    <color name="colorAccent">#E53935</color>
+	<color name="colorPrimary">#D9620B</color>
+	<color name="colorPrimaryDark">#0B0D12</color>
+	<color name="colorAccent">#F59E0B</color>
+
+	<!-- ===== MATERIAL 3: СВЕТЛАЯ ТЕМА (Signal Amber) ===== -->
+	<!-- Активная рамка, плавающий Placeholder в фокусе, курсор, выбранная дата -->
+	<color name="m3_sys_color_light_primary">#D9620B</color>
+	<color name="m3_sys_color_light_on_primary">#FFFFFF</color>
+	<color name="m3_sys_color_light_primary_container">#FCE7D6</color>
+	<color name="m3_sys_color_light_on_primary_container">#5C2600</color>
+
+	<!-- Вторичные элементы и индикаторы -->
+	<color name="m3_sys_color_light_secondary">#5D6679</color>
+	<color name="m3_sys_color_light_secondary_container">#FCE7D6</color>
+	<color name="m3_sys_color_light_on_secondary_container">#D9620B</color>
+
+	<!-- Поверхности, текст, неактивная рамка и подсказка -->
+	<color name="m3_sys_color_light_surface">#FFFFFF</color>
+	<color name="m3_sys_color_light_surface_container_high">#F3F5F9</color>
+	<color name="m3_sys_color_light_on_surface">#111622</color>
+	<color name="m3_sys_color_light_on_surface_variant">#5D6679</color>
+	<color name="m3_sys_color_light_outline">#C5CEDE</color>
+	<color name="m3_sys_color_light_outline_variant">#E1E6EF</color>
+	<color name="m3_sys_color_light_error">#DC2626</color>
+
+	<!-- ===== MATERIAL 3: ТЁМНАЯ ТЕМА (Carbon & Signal Amber) ===== -->
+	<color name="m3_sys_color_dark_primary">#F59E0B</color>
+	<color name="m3_sys_color_dark_on_primary">#0B0D12</color>
+	<color name="m3_sys_color_dark_primary_container">#452A00</color>
+	<color name="m3_sys_color_dark_on_primary_container">#FDE68A</color>
+
+	<color name="m3_sys_color_dark_secondary">#94A0B8</color>
+	<color name="m3_sys_color_dark_secondary_container">#3D2A0C</color>
+	<color name="m3_sys_color_dark_on_secondary_container">#F59E0B</color>
+
+	<color name="m3_sys_color_dark_surface">#141821</color>
+	<color name="m3_sys_color_dark_surface_container_high">#1C2230</color>
+	<color name="m3_sys_color_dark_on_surface">#F3F5F9</color>
+	<color name="m3_sys_color_dark_on_surface_variant">#94A0B8</color>
+	<color name="m3_sys_color_dark_outline">#364157</color>
+	<color name="m3_sys_color_dark_outline_variant">#252D3D</color>
+	<color name="m3_sys_color_dark_error">#F87171</color>
+	
 </resources>

@@ -1,154 +1,289 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit" 
-             xmlns:models="clr-namespace:AutoCareDiray.Shared.Models.RepairModel;assembly=AutoCareDiray.Shared"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="AutoCareDiray.View.VehicleView.CreateVehicleView"
              Style="{StaticResource CustomPage}">
 
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center">
-            <Label Text="Создание авто" Style="{DynamicResource LabelCustomPage}" />
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Создание авто" Style="{StaticResource LabelCustomPage}" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <ScrollView >
+    <ScrollView VerticalScrollBarVisibility="Never">
+        <VerticalStackLayout Padding="16,12,16,24" Spacing="0">
 
-        <VerticalStackLayout Padding="20" Spacing="0">
+            <!-- ==================== ФОТО АВТОМОБИЛЯ ==================== -->
+            <VerticalStackLayout Spacing="10" Margin="0,4,0,16" HorizontalOptions="Center">
+                <Grid WidthRequest="140" HeightRequest="140" HorizontalOptions="Center">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding PickPhotoCommand}" />
+                    </Grid.GestureRecognizers>
 
-            <VerticalStackLayout Spacing="10" Margin="0,10,0,25">
-                <Border Style="{StaticResource BorderPhotoRound}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding PickPhotoCommand}"/>
-                    </Border.GestureRecognizers>
-                    <Image Source="{Binding PathPhoto}" Style="{DynamicResource ImageAddPhoto}" />
-                </Border>
-                <Label Text="Нажмите, чтобы добавить фото" Style="{DynamicResource LabelFunctionInfo}"/>
+                    <Border Style="{StaticResource BorderPhotoRound}">
+                        <Grid>
+                            <!-- 1. Заглушка: компактная иконка, красится в акцентный цвет -->
+                            <Image Source="add_photo.png"
+               WidthRequest="64"
+               HeightRequest="64"
+               HorizontalOptions="Center"
+               VerticalOptions="Center">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior
+                    TintColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                </Image.Behaviors>
+                            </Image>
+
+                            <!-- 2. Реальное фото авто: на весь круг и БЕЗ IconTintColorBehavior -->
+                            <Image Source="{Binding PathPhoto}"
+               Style="{StaticResource ImageAddPhoto}"
+               HorizontalOptions="Fill"
+               VerticalOptions="Fill">
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image" Binding="{Binding PathPhoto}" Value="{x:Null}">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Image" Binding="{Binding PathPhoto}" Value="">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                    <!-- Если в CreateVehicleViewModel в PathPhoto по умолчанию лежит имя файла заглушки — впиши его сюда -->
+                                    <DataTrigger TargetType="Image" Binding="{Binding PathPhoto}" Value="car_add.png">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Image.Triggers>
+                            </Image>
+                        </Grid>
+                    </Border>
+
+                    <!-- Акцентный бейдж "+" в углу фото -->
+                    <Border Style="{StaticResource BorderPhotoBadge}" InputTransparent="True">
+                        <Label Text="+" Style="{StaticResource LabelOnAccentIcon}" />
+                    </Border>
+                </Grid>
+
+                <Label Text="Нажмите, чтобы добавить фото" Style="{StaticResource LabelFunctionInfo}" />
             </VerticalStackLayout>
-            <!--Добавление фото авто-->
 
-            <Label Text="Общая информация" Style="{DynamicResource LabelCustomMain}" Margin="5,0,0,10"/>
+            <!-- ==================== ОСНОВНАЯ ИНФОРМАЦИЯ ==================== -->
+            <Label Text="Основная информация" Style="{StaticResource LabelSectionHeader}" />
 
-            <Border Style="{DynamicResource BorderForEntryCard}">
-                <VerticalStackLayout Spacing="15">
+            <Border Style="{StaticResource BorderForEntryCard}">
+                <VerticalStackLayout Spacing="14">
 
-                    <VerticalStackLayout>
-                        <Label Text="Название ТС" Style="{StaticResource LabelInfoForEntry}"/>
-                        <Entry Text="{Binding NameVehicle}" Placeholder="Например, Моя BMW" Style="{DynamicResource EntryImput}" />
-                        <Label Text="{Binding NameVehicleError}" IsVisible="{Binding IsNameVehicleError}" Style="{DynamicResource LabelError}"/>
+                    <!-- Название ТС -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Название ТС" Style="{StaticResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}">
+                            <Entry Text="{Binding NameVehicle}"
+                                   Placeholder="Например, BMW 320i"
+                                   Style="{StaticResource EntryImput}" />
+                        </Border>
+                        <Label Text="{Binding NameVehicleError}"
+                               IsVisible="{Binding IsNameVehicleError}"
+                               Style="{StaticResource LabelError}" />
                     </VerticalStackLayout>
-                    <!--название ТС-->
 
-                    <Grid ColumnDefinitions="*, Auto" RowDefinitions="auto,auto">
-                        <Label Grid.Column="0" Text="Год выпуска" Style="{StaticResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                        <DatePicker Grid.Column="1" Format="M.yyyy" Date="{Binding YearPurchaseSelected}" VerticalOptions="Center" />
-                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding YearPurchaseError}" Style="{DynamicResource LabelError}" IsVisible="{Binding IsYearPurchaseError}"/>
-                    </Grid>
-                    <!--дата-->
+                    <!-- Год выпуска -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Месяц и год выпуска" Style="{StaticResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <DatePicker Grid.Column="0"
+                                            Format="MM.yyyy"
+                                            Date="{Binding YearPurchaseSelected}"
+                                            Style="{StaticResource DatePickerStandard}" />
+                                <Label Grid.Column="1"
+                                       Text="▾"
+                                       Style="{StaticResource LabelArrowDown}"
+                                       Margin="0"
+                                       InputTransparent="True" />
+                            </Grid>
+                        </Border>
+                        <Label Text="{Binding YearPurchaseError}"
+                               IsVisible="{Binding IsYearPurchaseError}"
+                               Style="{StaticResource LabelError}" />
+                    </VerticalStackLayout>
 
                 </VerticalStackLayout>
             </Border>
-            <!--Название ТС дата-->
 
-            <Border Style="{DynamicResource BorderForEntryCard}">
-                <VerticalStackLayout Spacing="15">
+            <!-- ==================== ХАРАКТЕРИСТИКИ ==================== -->
+            <Label Text="Характеристики" Style="{StaticResource LabelSectionHeader}" />
 
-                    <VerticalStackLayout>
-                        <Label Text="{Binding MileageText}" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <Grid ColumnDefinitions="*,*">
-                            
-                            <Entry Grid.Column="0" Text="{Binding Mileage , StringFormat='{0:N0}'}" Placeholder="0" Keyboard="Numeric" Style="{DynamicResource EntryImput}"/>
-                            
-                            <Picker Grid.Column="1" Style="{DynamicResource PickerStandart}" ItemsSource="{Binding UnitDistances}"
-                                     SelectedItem="{Binding SelectedUnitDistance}"
-                                    HorizontalTextAlignment="Center" WidthRequest="150">
-                            </Picker>
-                            
+            <Border Style="{StaticResource BorderForEntryCard}">
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- Пробег + единицы измерения -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding MileageText}" Style="{StaticResource LabelInfoForEntry}" />
+                        <Grid ColumnDefinitions="*, 112" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource BorderInputField}">
+                                <Entry Text="{Binding Mileage, StringFormat='{0:N0}'}"
+                                       Placeholder="0"
+                                       Keyboard="Numeric"
+                                       Style="{StaticResource EntryImput}" />
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource BorderInputField}" Padding="10,0">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Picker Grid.Column="0"
+                                            Style="{StaticResource PickerStandart}"
+                                            ItemsSource="{Binding UnitDistances}"
+                                            SelectedItem="{Binding SelectedUnitDistance}"
+                                            HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="▾"
+                                           Style="{StaticResource LabelArrowDown}"
+                                           Margin="0"
+                                           InputTransparent="True" />
+                                </Grid>
+                            </Border>
                         </Grid>
-                        <Label Text="{Binding MileageError}" IsVisible="{Binding IsMileageError}" Style="{DynamicResource LabelError}"/>
-                    </VerticalStackLayout> <!--пробег-->
+                        <Label Text="{Binding MileageError}"
+                               IsVisible="{Binding IsMileageError}"
+                               Style="{StaticResource LabelError}" />
+                    </VerticalStackLayout>
 
-                    <VerticalStackLayout >
-                        <Label Text="{Binding FuelTankText}" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <Grid ColumnDefinitions="*,*">
+                    <!-- Объём бака + единицы измерения -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding FuelTankText}" Style="{StaticResource LabelInfoForEntry}" />
+                        <Grid ColumnDefinitions="*, 112" ColumnSpacing="10">
+                            <Border Grid.Column="0" Style="{StaticResource BorderInputField}">
+                                <Entry Text="{Binding FuelTank, StringFormat='{0:N0}'}"
+                                       Placeholder="0"
+                                       Keyboard="Numeric"
+                                       Style="{StaticResource EntryImput}" />
+                            </Border>
 
-                            <Entry Grid.Column="0" Text="{Binding FuelTank , StringFormat='{0:N0}'}" Placeholder="0" Keyboard="Numeric" Style="{DynamicResource EntryImput}"/>
-
-                            <Picker Grid.Column="1" Style="{DynamicResource PickerStandart}" ItemsSource="{Binding UnitVolumes}"
-                                    SelectedItem="{Binding SelectedUnitVolume}"
-                                    HorizontalTextAlignment="Center" WidthRequest="150">
-
-                            </Picker>
+                            <Border Grid.Column="1" Style="{StaticResource BorderInputField}" Padding="10,0">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Picker Grid.Column="0"
+                                            Style="{StaticResource PickerStandart}"
+                                            ItemsSource="{Binding UnitVolumes}"
+                                            SelectedItem="{Binding SelectedUnitVolume}"
+                                            HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="▾"
+                                           Style="{StaticResource LabelArrowDown}"
+                                           Margin="0"
+                                           InputTransparent="True" />
+                                </Grid>
+                            </Border>
                         </Grid>
-                        <Label Text="{Binding FuelTankError}" IsVisible="{Binding IsFuelTankError}" Style="{DynamicResource LabelError}"/>
+                        <Label Text="{Binding FuelTankError}"
+                               IsVisible="{Binding IsFuelTankError}"
+                               Style="{StaticResource LabelError}" />
                     </VerticalStackLayout>
-                    <!--литры в баке-->
 
-                    <VerticalStackLayout>
-                        <Label Text="Тип транспортного средства" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <HorizontalStackLayout Spacing="5" RadioButtonGroup.GroupName="VehicleType" RadioButtonGroup.SelectedValue="{Binding SelectedTypeVehicle}">
-                            <RadioButton Content="Авто" Value="Автомобиль" Style="{StaticResource RadioButtonCustom}"/>
-                            <RadioButton Content="Мото" Value="Мотоцикл" Style="{StaticResource RadioButtonCustom}"/>
-                            <RadioButton Content="Другое" Value="Другое" Style="{StaticResource RadioButtonCustom}"/>
-                        </HorizontalStackLayout>
-                        <Label Style="{DynamicResource LabelError}" Text="{Binding TypeVehicleError}" IsVisible="{Binding IsTypeVehicleError}"/>
+                    <!-- Тип транспортного средства -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Тип транспорта" Style="{StaticResource LabelInfoForEntry}" />
+                        <Grid ColumnDefinitions="*,*,*"
+                              ColumnSpacing="8"
+                              RadioButtonGroup.GroupName="VehicleType"
+                              RadioButtonGroup.SelectedValue="{Binding SelectedTypeVehicle}">
+                            <RadioButton Grid.Column="0" Content="Авто" Value="Автомобиль" Style="{StaticResource RadioButtonChip}" />
+                            <RadioButton Grid.Column="1" Content="Мото" Value="Мотоцикл" Style="{StaticResource RadioButtonChip}" />
+                            <RadioButton Grid.Column="2" Content="Другое" Value="Другое" Style="{StaticResource RadioButtonChip}" />
+                        </Grid>
+                        <Label Text="{Binding TypeVehicleError}"
+                               IsVisible="{Binding IsTypeVehicleError}"
+                               Style="{StaticResource LabelError}" />
                     </VerticalStackLayout>
-                    <!--тип тс-->
 
                 </VerticalStackLayout>
             </Border>
-            <!--пробег литры и тип ТС-->
 
-            <toolkit:Expander Margin="0,0,0,25">
-                <toolkit:Expander.Header>
-                    <Border Style="{StaticResource BorderForExpanderAddInfo}" Margin="0">
-                        <Grid ColumnDefinitions="*, Auto">
-                            <Label Grid.Column="0" Text="Дополнительная информация (VIN, Гос. номер)" Style="{DynamicResource LabelInfoForEntry}"/>
-                            <Label Grid.Column="1" Text="▼" Style="{DynamicResource LabelArrowDown}">
+            <!-- ==================== ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ ==================== -->
+            <Border Style="{StaticResource BorderForEntryCard}" Padding="0" Margin="0,4,0,12">
+                <toolkit:Expander>
+                    <toolkit:Expander.Header>
+                        <Grid ColumnDefinitions="*, Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Дополнительная информация" Style="{StaticResource LabelCustomMain}" FontSize="15" />
+                                <Label Text="VIN-код, госномер, коробка передач" Style="{StaticResource LabelInfoMini}" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="1" Text="▾" FontSize="18" Style="{StaticResource LabelArrowDown}">
                                 <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Source={RelativeSource AncestorType={x:Type toolkit:Expander}}, Path=IsExpanded}" Value="True">
+                                    <DataTrigger TargetType="Label"
+                                                 Binding="{Binding Source={RelativeSource AncestorType={x:Type toolkit:Expander}}, Path=IsExpanded}"
+                                                 Value="True">
                                         <Setter Property="Rotation" Value="180" />
-                                        <Setter Property="TextColor" Value="{DynamicResource PrimaryGold}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
                         </Grid>
-                    </Border>
-                </toolkit:Expander.Header>
+                    </toolkit:Expander.Header>
 
-                <toolkit:Expander.Content>
-                    <Border Style="{DynamicResource BorderForEntryCard}" Padding="20,5,20,20" Margin="0,-10,0,0">
-                        <VerticalStackLayout Spacing="15">
+                    <toolkit:Expander.Content>
+                        <VerticalStackLayout Padding="16,0,16,16" Spacing="14">
+                            <BoxView Style="{StaticResource DividerSubtle}" />
 
-                            <VerticalStackLayout>
-                                <Label Text="VIN Код" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding VinCode}" Placeholder="17 символов" Keyboard="Text" Style="{DynamicResource EntryImput}"/>
+                            <!-- VIN -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="VIN-код" Style="{StaticResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Entry Text="{Binding VinCode}"
+                                           Placeholder="17 символов"
+                                           Keyboard="Text"
+                                           MaxLength="17"
+                                           TextTransform="Uppercase"
+                                           Style="{StaticResource EntryImput}" />
+                                </Border>
                             </VerticalStackLayout>
 
-                            <VerticalStackLayout>
-                                <Label Text="Гос. номер" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <Entry Text="{Binding StateNumber}" Placeholder="А000АА 00" Keyboard="Text" Style="{DynamicResource EntryImput}" TextTransform="Uppercase"/>
+                            <!-- Госномер -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Госномер" Style="{StaticResource LabelInfoForEntry}" />
+                                <Border Style="{StaticResource BorderInputField}">
+                                    <Entry Text="{Binding StateNumber}"
+                                           Placeholder="А000АА 77"
+                                           Keyboard="Text"
+                                           TextTransform="Uppercase"
+                                           Style="{StaticResource EntryImput}" />
+                                </Border>
                             </VerticalStackLayout>
 
-                            <VerticalStackLayout>
-                                <Label Text="Выберите коробку передач" Style="{DynamicResource LabelInfoForEntry}"/>
-                                <HorizontalStackLayout Spacing="20" RadioButtonGroup.GroupName="Transmission" RadioButtonGroup.SelectedValue="{Binding TransmissionType, Mode=TwoWay}">
-                                    <RadioButton Content="МКПП" Value="Механическая" Style="{DynamicResource RadioButtonCustom}"/>
-                                    <RadioButton Content="АКПП" Value="Автоматическая" Style="{DynamicResource RadioButtonCustom}"/>
-                                </HorizontalStackLayout>
+                            <!-- Коробка передач -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Коробка передач" Style="{StaticResource LabelInfoForEntry}" />
+                                <Grid ColumnDefinitions="*,*"
+                                      ColumnSpacing="10"
+                                      RadioButtonGroup.GroupName="Transmission"
+                                      RadioButtonGroup.SelectedValue="{Binding TransmissionType, Mode=TwoWay}">
+                                    <RadioButton Grid.Column="0" Content="МКПП" Value="Механическая" Style="{StaticResource RadioButtonChip}" />
+                                    <RadioButton Grid.Column="1" Content="АКПП" Value="Автоматическая" Style="{StaticResource RadioButtonChip}" />
+                                </Grid>
                             </VerticalStackLayout>
 
                         </VerticalStackLayout>
-                    </Border>
-                </toolkit:Expander.Content>
-            </toolkit:Expander> <!--доп информация--> 
+                    </toolkit:Expander.Content>
+                </toolkit:Expander>
+            </Border>
 
-            <Label Text="{Binding StatusMessage}" Style="{DynamicResource LabelError}"/>
+            <!-- Общее сообщение об ошибке (скрыто, когда текста нет) -->
+            <Label Text="{Binding StatusMessage}"
+                   Style="{StaticResource LabelError}"
+                   HorizontalOptions="Center"
+                   Margin="0,4,0,4">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding StatusMessage}" Value="">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label" Binding="{Binding StatusMessage}" Value="{x:Null}">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
 
-            <Button Text="{Binding ButtonName}" 
-                    Style="{StaticResource ButtonCustomStandart}"
-                    Command="{Binding ProcessingCommand}"
-                    Margin="0,0,0,30"/>
+            <!-- Главная кнопка в обёртке для свечения -->
+            <Grid Style="{StaticResource GridForGlowButton}" Margin="0,4,0,20">
+                <Button Text="{Binding ButtonName}"
+                        Style="{StaticResource ButtonCustomStandart}"
+                        Command="{Binding ProcessingCommand}" />
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>

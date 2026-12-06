@@ -26,7 +26,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         private readonly IPreferencesService _preferencesService;
         private CancellationTokenSource _cts;
         private Vehicle _vehicle;
-        private string defaultPhoto = "add_photo_image.png";
+        private string defaultPhoto = "add_photo.png";
         //Инициализирована ли страница
         private bool _isInitilized = false;
         //переключатель с создания авто на обновление данных авто
@@ -60,7 +60,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [ObservableProperty]
         private string transmissionType = String.Empty;
         [ObservableProperty]
-        private string pathPhoto = "add_photo_image.png";
+        private string pathPhoto = "add_photo.png";
         [ObservableProperty]
         private string buttonName = "Создать";
         [ObservableProperty]

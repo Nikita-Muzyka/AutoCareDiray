@@ -42,6 +42,10 @@ namespace AutoCareDiray
                  {
 #if ANDROID
                      handlers.AddHandler<Shell, AutoCareDiray.Platforms.Android.CustomShellRenderer>();
+                     handlers.AddHandler<Entry, Microsoft.Maui.Handlers.EntryHandler>();
+                     handlers.AddHandler<Editor, Microsoft.Maui.Handlers.EditorHandler>();
+                     handlers.AddHandler<Picker, Microsoft.Maui.Handlers.PickerHandler>();
+                     //handlers.AddHandler<DatePicker, Microsoft.Maui.Handlers.DatePickerHandler>();
 #endif
                  })
                  .ConfigureFonts(fonts =>
@@ -60,50 +64,105 @@ namespace AutoCareDiray
                 });
 
 
-          
+
 
             #endregion
 
             #region Settings UI
 
-            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("Background", (handler, view) =>
             {
 #if ANDROID
-             handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());   
+                var editText = handler.PlatformView;
+                editText.Background = null;
+                editText.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                editText.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                editText.SetPadding(0, 0, 0, 0);
+                editText.Gravity = Android.Views.GravityFlags.CenterVertical;
+
+                // Отключаем обёртку Material 3 TextInputLayout (фиолетовую рамку и плавающий Placeholder)
+                void StripTextInputLayout()
+                {
+                    Google.Android.Material.TextField.TextInputLayout? til =
+                        handler.ContainerView as Google.Android.Material.TextField.TextInputLayout;
+
+                    if (til == null)
+                    {
+                        var parent = editText.Parent;
+                        while (parent != null)
+                        {
+                            if (parent is Google.Android.Material.TextField.TextInputLayout found)
+                            {
+                                til = found;
+                                break;
+                            }
+                            parent = parent.Parent;
+                        }
+                    }
+
+                    if (til != null)
+                    {
+                        til.BoxBackgroundMode = Google.Android.Material.TextField.TextInputLayout.BoxBackgroundNone;
+                        til.BoxStrokeWidth = 0;
+                        til.BoxStrokeWidthFocused = 0;
+                        til.HintEnabled = false;
+                        til.SetPadding(0, 0, 0, 0);
+
+                        if (string.IsNullOrEmpty(editText.Hint) && !string.IsNullOrEmpty(view.Placeholder))
+                            editText.Hint = view.Placeholder;
+                    }
+                }
+
+                StripTextInputLayout();
+                editText.Post(StripTextInputLayout);
 #elif IOS
-                // Убираем рамку на iOS
-                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
 #elif WINDOWS
-                // Убираем рамку на Windows
-                handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+    handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
 #endif
             });
 
-
-            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("Borderless", (handler, view) =>
+            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("Background", (handler, view) =>
             {
 #if ANDROID
-
-        handler.PlatformView.Background = null;
-        handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
-#elif IOS
-
-                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
-#elif WINDOWS
-        handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
-#endif
-            });
-
-
-            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
-            {
-#if ANDROID
-                // Убираем подчеркивание у Editor на Android
+                handler.PlatformView.Background = null;
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
                 handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetPadding(0, 0, 0, 0);
+                handler.PlatformView.Gravity = Android.Views.GravityFlags.CenterVertical;
+#elif IOS
+    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+#elif WINDOWS
+    handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
 #endif
             });
 
+            Microsoft.Maui.Handlers.DatePickerHandler.Mapper.AppendToMapping("Background", (handler, view) =>
+            {
+#if ANDROID
+                handler.PlatformView.Background = null;
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetPadding(0, 0, 0, 0);
+                handler.PlatformView.Gravity = Android.Views.GravityFlags.CenterVertical;
+#elif IOS
+    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+#elif WINDOWS
+    handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+#endif
+            });
 
+            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("Background", (handler, view) =>
+            {
+#if ANDROID
+                handler.PlatformView.Background = null;
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetPadding(0, 0, 0, 0);
+#elif WINDOWS
+    handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+#endif
+            });
 
             #endregion
 

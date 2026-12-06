@@ -86,16 +86,42 @@
                                                 <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                                             </DataTrigger>
                                         </Border.Triggers>
-                                        <Image Source="idcard_listvehicle.png"
-                                               WidthRequest="49"
-                                               HeightRequest="49"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center">                    
-                                            <Image.Behaviors>
-                                                <toolkit:IconTintColorBehavior
-TintColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
-                                            </Image.Behaviors>
-                                        </Image>
+
+                                        <Grid>
+                                            <!-- 1. Заглушка (когда у авто нет фото): красится в акцентный цвет -->
+                                            <Image Source="idcard_listvehicle.png"
+               WidthRequest="49"
+               HeightRequest="49"
+               HorizontalOptions="Center"
+               VerticalOptions="Center">
+                                                <Image.Behaviors>
+                                                    <toolkit:IconTintColorBehavior
+                    TintColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                                </Image.Behaviors>
+                                            </Image>
+
+                                            <!-- 2. Реальное фото авто: на весь контейнер и БЕЗ перекраски -->
+                                            <Image Source="{Binding PhotoVehicle}"
+               Style="{StaticResource ImageForList}"
+               HorizontalOptions="Fill"
+               VerticalOptions="Fill">
+                                                <Image.Triggers>
+                                                    <DataTrigger TargetType="Image" Binding="{Binding PhotoVehicle}" Value="{x:Null}">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Image" Binding="{Binding PhotoVehicle}" Value="">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Image" Binding="{Binding PhotoVehicle}" Value="idcard_listvehicle.png">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                    <!-- Если при создании авто без фото в БД сохраняется car_add.png — раскомментируй или впиши имя заглушки -->
+                                                    <DataTrigger TargetType="Image" Binding="{Binding PhotoVehicle}" Value="car_add.png">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Image.Triggers>
+                                            </Image>
+                                        </Grid>
                                     </Border>
 
                                     <!-- Название и плашка госномера -->
