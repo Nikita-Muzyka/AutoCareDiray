@@ -1,9 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="AutoCareDiray.Resources.Styles.Typography">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="AutoCareDiray.Resources.Styles.Typography">
 
-    <!-- Image Лого картинка программы-->
+    <!-- ==================== ИЗОБРАЖЕНИЯ ==================== -->
+
     <Style TargetType="Image" x:Key="ImageLogoApp">
         <Setter Property="HeightRequest" Value="300" />
         <Setter Property="WidthRequest" Value="500" />
@@ -13,181 +14,217 @@
         <Setter Property="Source" Value="car_side_view.png" />
     </Style>
 
-    <!--Image Лого картинка для списка авто-->
     <Style TargetType="Image" x:Key="ImageForList">
         <Setter Property="Aspect" Value="AspectFill" />
     </Style>
 
-    <!--Image для картинок на карточке информации -->
     <Style TargetType="Image" x:Key="ImageForCardInfo">
-        <Setter Property="HeightRequest" Value="30" />
-        <Setter Property="WidthRequest" Value="30" />
+        <Setter Property="HeightRequest" Value="28" />
+        <Setter Property="WidthRequest" Value="28" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="Margin" Value="0,0,5,0" />
-        <Setter Property="Aspect" Value="AspectFill" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Aspect" Value="AspectFit" />
     </Style>
 
-    <!--Image для добавления фото  -->
     <Style TargetType="Image" x:Key="ImageAddPhoto">
         <Setter Property="Aspect" Value="AspectFill" />
     </Style>
 
+    <!-- ==================== ПОЛЯ ВВОДА ==================== -->
 
-    <!--Entry для ввода данных стандартный-->
     <Style TargetType="Entry" x:Key="EntryImput">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryBlack}, Dark={DynamicResource PrimaryWhite}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource InputPlaceholder}, Dark={DynamicResource InputPlaceholder}}" />
-        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
         <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="FontFamily" Value="{StaticResource MontserratRegular}"/>
-        <Setter Property="CharacterSpacing" Value="1.1"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratRegular}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{DynamicResource Gray500}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateGroupList>
         </Setter>
     </Style>
-    <!--Entry для ввода данных Заглавный Жирный-->
+
     <Style TargetType="Entry" x:Key="EntryMain">
-        <Setter Property="TextColor" Value="{DynamicResource PrimaryBlack}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
         <Setter Property="FontSize" Value="17" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource PrimaryGreen}, Dark={DynamicResource InputPlaceholder}}" />
-        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
         <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="FontFamily" Value="{StaticResource MontserratRegular}"/>
-        <Setter Property="CharacterSpacing" Value="1.1"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
     </Style>
 
-
-    <!--Editor для ввода информации обычный-->
     <Style TargetType="Editor" x:Key="EditorStandart">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryBlack}, Dark={StaticResource PrimaryWhite}}" />
-        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="AutoSize" Value="TextChanges"/>
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="AutoSize" Value="TextChanges" />
     </Style>
-    <!--Editor для ввода информации ( главный большой жирный ) -->
+
     <Style TargetType="Editor" x:Key="EditorMain">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryBlack}, Dark={StaticResource PrimaryWhite}}" />
-        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="PlaceholderColor" Value="{DynamicResource PrimaryGold}"/>
-        <Setter Property="FontSize" Value="16"/>
-        <Setter Property="AutoSize" Value="TextChanges"/>
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="AutoSize" Value="TextChanges" />
     </Style>
 
+    <!-- ==================== БАЗОВАЯ ТИПОГРАФИКА ==================== -->
 
-    <!--Label текст для TitlePage-->
+    <!-- Заголовок страницы в Shell.TitleView -->
     <Style TargetType="Label" x:Key="LabelCustomPage">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimaryGreen}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!--Label обычный текст главный большой-->
+    <!-- Основной жирный текст (названия, заголовки карточек) -->
     <Style TargetType="Label" x:Key="LabelCustomMain">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="FontSize" Value="16"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="TextColor" Value="{DynamicResource TextBlack}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!--Label Главный текст для меню-->
     <Style TargetType="Label" x:Key="LabelMenu">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="HorizontalOptions" Value="Start"/>
-        <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="TextColor" Value="{DynamicResource TextBlack}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
     </Style>
 
-    <!--Label обычный текст для второстепенных задач-->
+    <!-- Вторичный текст (подписи, даты) -->
     <Style TargetType="Label" x:Key="LabelSecondaryCustom">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="CharacterSpacing" Value="1.1"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimarySecondary}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
     </Style>
 
-    <!-- Label Для информации под функции italic -->
+    <Style TargetType="Label" x:Key="LabelInfo">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
     <Style TargetType="Label" x:Key="LabelFunctionInfo">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratItalic}"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="HorizontalOptions" Value="Center"/>
-        <Setter Property="VerticalOptions" Value="Center"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimarySecondary}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratItalic}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Label Для информации под поля ввода -->
     <Style TargetType="Label" x:Key="LabelInfoForEntry">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimarySecondary}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Label Для доп информации маленькйи шрифт приммечание-->
     <Style TargetType="Label" x:Key="LabelInfoMini">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimarySecondary}"/>
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+        <Setter Property="FontSize" Value="11" />
     </Style>
 
-    <!-- Label Ошибки-->
     <Style TargetType="Label" x:Key="LabelError">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratItalic}"/>
-        <Setter Property="CharacterSpacing" Value="1.1"/>
-        <Setter Property="HorizontalOptions" Value="Start"/>
-        <Setter Property="TextColor" Value="{DynamicResource TextError}"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Label Для предупреждения -->
     <Style TargetType="Label" x:Key="LabelWarningForCard">
-        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="TextColor" Value="{DynamicResource TextError}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <!--<Setter Property="Shadow" Value="{StaticResource ShadowRedLightForLabel}"/>-->
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
     </Style>
 
-    <!-- Label Для отрицательного баланса -->
     <Style TargetType="Label" x:Key="LabelCostNegative">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="TextColor" Value="{DynamicResource TextCostNegative}"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="HorizontalTextAlignment" Value="End"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
 
-    <!--Label для стрелки в низ красной для  picker-->
     <Style TargetType="Label" x:Key="LabelArrowDown">
-        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}"/>
-        <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="HorizontalOptions" Value="End"/>
-        <Setter Property="VerticalOptions" Value="Center"/>
-        <Setter Property="Margin" Value="0,0,5,0"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimaryGreen}"/>
+        <Setter Property="FontFamily" Value="{StaticResource RubikRegular}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
     </Style>
 
-    <!--Label текст для важных пометок в тексте -->
     <Style TargetType="Label" x:Key="LabelMainMark">
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="TextColor" Value="{DynamicResource PrimaryGreen}"/>
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
     </Style>
+
+    <Style TargetType="Label" x:Key="LabelForRadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- ==================== НОВЫЕ СТИЛИ ГАРАЖА И КАРТОЧЕК ==================== -->
+
+    <!-- Название автомобиля в карточке -->
+    <Style TargetType="Label" x:Key="LabelVehicleTitle">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <!-- Текст госномера внутри плашки -->
+    <Style TargetType="Label" x:Key="LabelLicensePlate">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="1.0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <!-- Пробег на карточке авто -->
+    <Style TargetType="Label" x:Key="LabelMileage">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <!-- Текст внутри статус-бейджа ("Всё в норме" / "Требует ТО") -->
+    <Style TargetType="Label" x:Key="LabelStatusText">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Заголовок и описание пустого экрана -->
+    <Style TargetType="Label" x:Key="LabelEmptyTitle">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="LabelEmptySubtitle">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratRegular}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="LineHeight" Value="1.3" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
 </ResourceDictionary>

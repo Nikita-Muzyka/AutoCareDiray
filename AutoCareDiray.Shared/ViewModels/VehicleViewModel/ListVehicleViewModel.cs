@@ -39,7 +39,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         /// Конструктор
         /// </summary>
         /// <param name="apiService"></param>
-        public ListVehicleViewModel(IDialogService dialog, IDataService data, INavigationService navigate,IPreferencesService prefer)
+        public ListVehicleViewModel(IDialogService dialog, IDataService data, INavigationService navigate, IPreferencesService prefer)
             : base(dialog, data, navigate)
         {
             _cts = new CancellationTokenSource();
@@ -65,7 +65,7 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
         [RelayCommand]
         public async Task LoadVehicles()
         {
-            if(Vehicles.Count > 0) Vehicles.Clear();
+            if (Vehicles.Count > 0) Vehicles.Clear();
             var result = await _dataService.GetListVehicleAsync(_cts.Token);
             if (result.Success)
             {
@@ -79,7 +79,6 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
                     Vehicles.Add(addcar);
                 }
             }
-            else await _dialogService.ShowToastAsync(result.ErrorMessage);
         } //загрузка списка авто
         [RelayCommand]
         public async void ShowVehicleOptions(Vehicle selectedVehicle)
@@ -122,21 +121,20 @@ namespace AutoCareDiray.Shared.ViewModels.VehicleViewModel
 
         private void CheckWarningRepair(IEnumerable<Vehicle> cars)
         {
-            foreach (var list in cars)
+            foreach (var car in cars)
             {
-                var warningCount = IntervalCalculatroService.CalculatingWarning(list);
+                var warningCount = IntervalCalculatroService.CalculatingWarning(car);
                 if (warningCount > 0)
                 {
-                    list.WarningRepair = $"Ко-во узлов требующих осомтра:{warningCount}";
-                    list.NeedsService = true;
-                    IsWarningRepair = true;
+                    car.WarningRepair = $"Кол-во узлов, требующих осмотра: {warningCount}";
+                    car.NeedsService = true;
                 }
                 else
-                { 
-                    list.NeedsService = false;
-                    IsWarningRepair = false;
+                {
+                    car.WarningRepair = string.Empty;
+                    car.NeedsService = false;
                 }
             }
-        }  //проверка кол предупреждений о ремонте авто
+        } //проверка на нуждаемосто авто в сервисе и ТО
     }
 }

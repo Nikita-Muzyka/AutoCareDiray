@@ -35,7 +35,7 @@ namespace AutoCareDiray.Shared.Service.IntervalCalculator
 
         public static int CalculatingWarning(Vehicle vehicle)
         {
-            var sortRepairType = vehicle.RepairTypes.Where(c => c.IntervalMileage > 0 && c.IntervalMonth > 0).ToList();
+            var sortRepairType = vehicle.RepairTypes.Where(c => c.IntervalMileage > 0 || c.IntervalMonth > 0).ToList();
             var Sort = sortRepairType.Where(c => vehicle.Mileage - c.LastServiceMileage > c.IntervalMileage).ToList();
 
             foreach (var pair in sortRepairType)

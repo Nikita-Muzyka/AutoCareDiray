@@ -1,77 +1,212 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vmVehicle="clr-namespace:AutoCareDiray.Shared.ViewModels.VehicleViewModel;assembly=AutoCareDiray.Shared" 
+             xmlns:vmVehicle="clr-namespace:AutoCareDiray.Shared.ViewModels.VehicleViewModel;assembly=AutoCareDiray.Shared"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="AutoCareDiray.View.VehicleView.ListVehicleView"
-             xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors"
              Style="{StaticResource CustomPage}">
 
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center">
-            <Label Text="Список ТС" Style="{DynamicResource LabelCustomPage}" />
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Мой гараж" Style="{StaticResource LabelCustomPage}" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
     <Grid>
 
-        <CollectionView ItemsSource="{Binding Vehicles, Mode=TwoWay}" 
+        <CollectionView ItemsSource="{Binding Vehicles, Mode=TwoWay}"
                         SelectedItem="{Binding SelectedVehicle}"
-                        SelectionMode="None">
+                        SelectionMode="None"
+                        BackgroundColor="Transparent"
+                        VerticalScrollBarVisibility="Never">
 
+            <!-- Отступ сверху для воздуха под шапкой -->
+            <CollectionView.Header>
+                <Grid HeightRequest="8" BackgroundColor="Transparent" />
+            </CollectionView.Header>
+
+            <!-- Пустое состояние с прямой кнопкой добавления -->
             <CollectionView.EmptyView>
-                <Label Text="🤷‍♂️ Кажется тут пусто." Style="{DynamicResource LabelInfo}" FontSize="20"/>
+                <Border Style="{StaticResource CardEmptyState}">
+                    <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                        <Border WidthRequest="64"
+                                HeightRequest="64"
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}"
+                                HorizontalOptions="Center">
+                            <Image Source="car_add.png"
+                                   WidthRequest="39"
+                                   HeightRequest="39"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">                        
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior
+            TintColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Border>
+
+                        <Label Text="Гараж пока пуст" Style="{StaticResource LabelEmptyTitle}" />
+
+                        <Label Text="Добавьте автомобиль, чтобы отслеживать пробег, расходы и напоминания о ТО."
+                               Style="{StaticResource LabelEmptySubtitle}" />
+                        <Grid Style="{StaticResource GridForGlowButton}">
+                            <Button Text="Добавить автомобиль"
+            Command="{Binding GoCreateVehicleCommand}"
+            Style="{StaticResource ButtonCustomStandart}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
             </CollectionView.EmptyView>
 
+            <!-- Карточка автомобиля -->
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="10,15,10,10">
+                    <Grid Padding="16,7">
+
                         <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped" CommandParameter="{Binding .}"/>
+                            <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped"
+                                                  CommandParameter="{Binding .}" />
                         </Grid.GestureRecognizers>
 
-                        <Border Style="{DynamicResource BorderForCollectionView}">
-                            <Grid ColumnDefinitions="Auto, *, Auto" Style="{DynamicResource GridForCardList}">
-                                <Border Grid.Column="0" Style="{DynamicResource BorderListIndicator}">
-                                    <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="False">
-                                            <Setter Property="Stroke" Value="{DynamicResource StatusCompleted}" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="True">
-                                            <Setter Property="Stroke" Value="{DynamicResource StatusOverdue}"/>
-                                        </DataTrigger>
-                                    </Border.Triggers>
-                                    <Image Source="{Binding PhotoVehicle}" Style="{StaticResource ImageForList}"/>
+                        <Border Style="{StaticResource CardVehicle}">
+                            <VerticalStackLayout Spacing="14">
+
+                                <!-- ВЕРХНЯЯ ЧАСТЬ: Фото + Название/Госномер + Меню -->
+                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+
+                                    <!-- Фото авто с цветным контуром статуса -->
+                                    <Border Grid.Column="0" Style="{StaticResource BorderVehicleAvatar}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="False">
+                                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="True">
+                                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Image Source="idcard_listvehicle.png"
+                                               WidthRequest="49"
+                                               HeightRequest="49"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center">                    
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior
+TintColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                                            </Image.Behaviors>
+                                        </Image>
+                                    </Border>
+
+                                    <!-- Название и плашка госномера -->
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6">
+                                        <Label Text="{Binding NameVehicle}" Style="{StaticResource LabelVehicleTitle}" />
+
+                                        <Border Style="{StaticResource BadgeLicensePlate}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding StateNumber}" Value="">
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding StateNumber}" Value="{x:Null}">
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="{Binding StateNumber}" Style="{StaticResource LabelLicensePlate}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <!-- Кнопка меню (⋮) -->
+                                    <Border Grid.Column="2" Style="{StaticResource BorderKebabContainer}">
+                                        <ImageButton Style="{StaticResource ImageKebab}"
+             Source="dots_image.png"
+             Command="{Binding Source={RelativeSource AncestorType={x:Type vmVehicle:ListVehicleViewModel}}, Path=ShowVehicleOptionsCommand}"
+             CommandParameter="{Binding .}">
+                                            <ImageButton.Behaviors>
+                                                <toolkit:IconTintColorBehavior
+            TintColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                                            </ImageButton.Behaviors>
+                                        </ImageButton>
+                                    </Border>
+
+                                </Grid>
+
+                                <!-- Разделитель -->
+                                <BoxView Style="{StaticResource DividerSubtle}" />
+
+                                <!-- НИЖНЯЯ СТРОКА: Пробег слева + Статус-пилюля справа -->
+                                <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
+
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="Текущий пробег" Style="{StaticResource LabelInfoMini}" />
+                                        <Label Text="{Binding DisplayMileage}" Style="{StaticResource LabelMileage}" />
+                                    </VerticalStackLayout>
+
+                                    <!-- Бейдж статуса обслуживания -->
+                                    <Border Grid.Column="1" Style="{StaticResource BadgeStatusPill}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding NeedsService}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerSoftLight}, Dark={StaticResource DangerSoftDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+
+                                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                            <!-- Индикатор-точка -->
+                                            <Ellipse WidthRequest="7" HeightRequest="7" VerticalOptions="Center">
+                                                <Ellipse.Triggers>
+                                                    <DataTrigger TargetType="Ellipse" Binding="{Binding NeedsService}" Value="False">
+                                                        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Ellipse" Binding="{Binding NeedsService}" Value="True">
+                                                        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                                    </DataTrigger>
+                                                </Ellipse.Triggers>
+                                            </Ellipse>
+
+                                            <Label Style="{StaticResource LabelStatusText}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding NeedsService}" Value="False">
+                                                        <Setter Property="Text" Value="Всё в норме" />
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding NeedsService}" Value="True">
+                                                        <Setter Property="Text" Value="Требует ТО" />
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </HorizontalStackLayout>
+                                    </Border>
+
+                                </Grid>
+
+                                <!-- БАННЕР ПРЕДУПРЕЖДЕНИЯ (виден только если есть активные напоминания/просрочки) -->
+                                <Border Style="{StaticResource BannerWarning}" IsVisible="{Binding NeedsService}">
+                                    <Label Text="{Binding WarningRepair}"
+                                            Style="{StaticResource LabelWarningForCard}" />
                                 </Border>
-                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding NameVehicle}" Style="{DynamicResource LabelCustomMain}"/>
-                                    <Label Text="{Binding DisplayMileage}" Style="{DynamicResource LabelSecondaryCustom}"/>
-                                    <Label Text="{Binding StateNumber}" Style="{DynamicResource LabelSecondaryCustom}"/>
-                                    <Grid Shadow="{StaticResource ShadowRedLightForGrid}" IsVisible="{Binding LabelWarningRepair}">
-                                        <Label Text="{Binding WarningRepair}" Style="{StaticResource LabelWarningForCard}" IsVisible="{Binding IsWarningRepair}"/>
-                                    </Grid>
-                                </VerticalStackLayout>
-                                <ImageButton Grid.Column="2" 
-                                             Style="{DynamicResource ImageKebab}"
-                                             Source="dots_image.png"  
-                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vmVehicle:ListVehicleViewModel}}, Path=ShowVehicleOptionsCommand}"
-                                             CommandParameter="{Binding .}"/>
-                            </Grid>
+
+                            </VerticalStackLayout>
                         </Border>
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
+            <!-- Прозрачный отступ под парящий TabBar и кнопку + -->
             <CollectionView.Footer>
-                <BoxView HeightRequest="100" Color="{DynamicResource PrimaryWhite}" />
+                <Grid HeightRequest="110" BackgroundColor="Transparent" />
             </CollectionView.Footer>
 
         </CollectionView>
 
+        <!-- Плавающая кнопка добавления авто (не блокирует скролл списка вокруг себя) -->
         <Grid Style="{StaticResource GridForButtonCreate}"
-              VerticalOptions="End" 
-              HorizontalOptions="End" 
-              Margin="0, 0, 20, 30">
-            <Button Command="{Binding GoCreateVehicleCommand}" Style="{DynamicResource ButtonCreate}"/>
+              InputTransparent="True"
+              CascadeInputTransparent="False">
+            <Button Command="{Binding GoCreateVehicleCommand}"
+                    Style="{StaticResource ButtonCreate}" />
         </Grid>
 
     </Grid>

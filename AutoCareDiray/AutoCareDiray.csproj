@@ -58,7 +58,6 @@
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 
-		<MauiImage Update="Resources\Images\car_garage_tbar.svg" BaseSize="36,36" />
 	</ItemGroup>
 
 	<ItemGroup>
