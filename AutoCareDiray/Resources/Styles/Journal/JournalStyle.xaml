@@ -3,28 +3,78 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.Resources.Styles.Journal.JournalStyle">
 
-    <!--Picker Custom-->
-    <Style TargetType="Picker" x:Key="PickerJournal">
-        <Setter Property="VerticalOptions" Value="Center"/>
-        <Setter Property="CharacterSpacing" Value="1.2"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}"/>
-        <Setter Property="HorizontalOptions" Value="Center"/>
-        <Setter Property="HorizontalOptions" Value="Center"/>
-        <Setter Property="HorizontalTextAlignment" Value="Center"/>
-        <Setter Property="HeightRequest" Value="20"/>
+    <!-- ==================== СТИЛИ ЖУРНАЛА СОБЫТИЙ ==================== -->
+
+    <!-- Прыгающая подложка под выбранным автомобилем -->
+    <Style TargetType="Border" x:Key="BorderVehicleIndicator">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
     </Style>
 
-    <!--Border для Picker journal-->
-    <Style TargetType="Border" x:Key="BorderPickerJournal">
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="BackgroundColor" Value="{DynamicResource Background}" />
-        <Setter Property="Stroke" Value="{DynamicResource PrimaryGreen}" />
-        <Setter Property="StrokeThickness" Value="2" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="Padding" Value="20,0" />
-        <Setter Property="Shadow" Value="{StaticResource ShadowGreenLightForBorder}"/>
-        <Setter Property="HeightRequest" Value="40"/>
+    <!-- Неактивный чип автомобиля -->
+    <Style TargetType="Border" x:Key="BorderVehicleChip">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1.2" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
     </Style>
+
+    <!-- Активный чип (фон и рамка прозрачные — сквозь него видна прыгающая капсула) -->
+    <Style TargetType="Border" x:Key="BorderVehicleChipSelected">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1.2" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="Transparent" />
+    </Style>
+
+    <!-- Текст неактивного чипа -->
+    <Style TargetType="Label" x:Key="LabelVehicleChip">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratMedium}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+            Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <!-- Текст выбранного чипа -->
+    <Style TargetType="Label" x:Key="LabelVehicleChipSelected">
+        <Setter Property="FontFamily" Value="{StaticResource MontserratBold}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor"
+            Value="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+    </Style>
+
+    <!-- Контейнер строки поиска -->
+    <Style TargetType="Border" x:Key="BorderJournalSearch">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+    </Style>
+
+    <!-- Контейнер фильтров (Тип события / Категория) -->
+    <Style TargetType="Border" x:Key="BorderJournalFilter">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="HeightRequest" Value="42" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BackgroundColor"
+            Value="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}" />
+        <Setter Property="Stroke"
+            Value="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
+    </Style>
+    
+    
 
 </ResourceDictionary>

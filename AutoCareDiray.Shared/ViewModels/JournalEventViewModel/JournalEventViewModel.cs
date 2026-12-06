@@ -316,6 +316,13 @@ namespace AutoCareDiray.Shared.ViewModels.JournalEventViewModel
             }
         }
 
+        [RelayCommand]
+        private void SelectVehicle(Vehicle? vehicle)
+        {
+            if (vehicle != null)
+                SelectedVehicle = vehicle;
+        }
+
         /// <summary>
         /// Кебаб-меню карточки события: редактирование или удаление.
         /// </summary>

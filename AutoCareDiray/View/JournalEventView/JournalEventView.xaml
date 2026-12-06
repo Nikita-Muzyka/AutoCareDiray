@@ -2,158 +2,259 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.View.JournalEventView.JournalEventView"
+             xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors"
              xmlns:models="clr-namespace:AutoCareDiray.Shared.Models.Journal;assembly=AutoCareDiray.Shared"
              xmlns:vm="clr-namespace:AutoCareDiray.Shared.ViewModels.JournalEventViewModel;assembly=AutoCareDiray.Shared"
              Style="{DynamicResource CustomPage}">
 
+    <!-- Красивая шапка с заголовком и быстрым счётчиком/статусом -->
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center">
-            <Label Text="Журнал событий ТС" Style="{DynamicResource LabelCustomPage}" />
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Журнал событий" Style="{DynamicResource LabelCustomPage}" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
     <Grid RowDefinitions="Auto, *">
 
         <!-- ==================================================== -->
-        <!-- БЛОК 1: ВЫБОР АВТО, ПОИСК И ФИЛЬТРЫ                  -->
+        <!-- БЛОК 1: ВЫБОР АВТО (ЛЕНТА ЧИПОВ), ПОИСК И ФИЛЬТРЫ    -->
         <!-- ==================================================== -->
-        <VerticalStackLayout Spacing="12" Padding="10,10,10,5" Grid.Row="0">
+        <Border Grid.Row="0"
+                Style="{DynamicResource BorderForEntryCard}"
+                Margin="16,10,16,6"
+                Padding="12">
+            <VerticalStackLayout Spacing="12">
 
-            <!-- Выбор автомобиля -->
-            <Border Style="{DynamicResource BorderPickerMain}">
-                <Picker Style="{DynamicResource PickerChooseVehicle}"
-                        ItemsSource="{Binding Vehicles}"
-                        ItemDisplayBinding="{Binding NameVehicle}"
-                        SelectedItem="{Binding SelectedVehicle}"
-                        Title="Выберите авто ... ▼"/>
-            </Border>
+                <!-- Горизонтальный выбор автомобиля вместо Picker -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Автомобиль" Style="{StaticResource LabelInfoForEntry}" />
 
-            <!-- Строка поиска -->
-            <Border Style="{DynamicResource BorderSearchBarMain}" IsVisible="{Binding IsSearchFilterVisible}">
-                <SearchBar x:Name="MySearch"
-                           Placeholder="Поиск по журналу..."
-                           Style="{DynamicResource SearchBarMain}"
-                           Text="{Binding SearchText}"
-                           SearchButtonPressed="SearchBar_SearchButtonPressed"/>
-            </Border>
+                    <ScrollView x:Name="VehicleChipsScroll"
+            Orientation="Horizontal"
+            HorizontalScrollBarVisibility="Never">
+                        <Grid Padding="0,6">
 
-            <!-- Фильтры: Тип события + Категория (для Ремонта и Прочих расходов) -->
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding IsEventTypeFilterVisible}">
+                            <!-- Слой 1: прыгающая янтарная подложка -->
+                            <Border x:Name="VehicleSelectionIndicator"
+                Style="{StaticResource BorderVehicleIndicator}"
+                HorizontalOptions="Start"
+                VerticalOptions="Fill"
+                Opacity="0"
+                InputTransparent="True" />
 
-                <!-- Если фильтр категорий скрыт — растягиваем выбор типа на обе колонки -->
-                <Border Grid.Column="0" Grid.ColumnSpan="1" Style="{DynamicResource BorderPickerJournal}">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border" Binding="{Binding IsCategoryFilterVisible}" Value="False">
-                            <Setter Property="Grid.ColumnSpan" Value="2"/>
-                        </DataTrigger>
-                        <DataTrigger TargetType="Border" Binding="{Binding IsCategoryFilterVisible}" Value="True">
-                            <Setter Property="Grid.ColumnSpan" Value="1"/>
-                        </DataTrigger>
-                    </Border.Triggers>
+                            <!-- Слой 2: чипы автомобилей + Behavior -->
+                            <HorizontalStackLayout x:Name="VehicleChipsLayout"
+                               Spacing="8"
+                               BindableLayout.ItemsSource="{Binding Vehicles}">
+                                <HorizontalStackLayout.Behaviors>
+                                    <behaviors:JumpingChipSelectionBehavior
+                    SelectedItem="{Binding SelectedVehicle}"
+                    Indicator="{x:Reference VehicleSelectionIndicator}"
+                    ScrollContainer="{x:Reference VehicleChipsScroll}" />
+                                </HorizontalStackLayout.Behaviors>
 
-                    <Picker Title="Тип события ▼"
-                            Style="{DynamicResource PickerJournal}"
-                            ItemsSource="{Binding EventTypes}"
-                            SelectedItem="{Binding SelectedEventType}"/>
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource BorderVehicleChip}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:JournalEventViewModel}}, Path=SelectVehicleCommand}"
+                                                  CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+
+                                            <Label Text="{Binding NameVehicle}"
+                               Style="{StaticResource LabelVehicleChip}"
+                               VerticalOptions="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+
+                        </Grid>
+                    </ScrollView>
+                </VerticalStackLayout>
+
+                <!-- Строка поиска -->
+                <Border Style="{DynamicResource BorderJournalSearch}"
+                        IsVisible="{Binding IsSearchFilterVisible}">
+                    <SearchBar x:Name="MySearch"
+                               Placeholder="Поиск по журналу..."
+                               Style="{DynamicResource SearchBarMain}"
+                               Text="{Binding SearchText}"
+                               SearchButtonPressed="SearchBar_SearchButtonPressed" />
                 </Border>
 
-                <!-- Динамические категории -->
-                <Border Grid.Column="1"
-                        IsVisible="{Binding IsCategoryFilterVisible}"
-                        Style="{DynamicResource BorderPickerJournal}">
-                    <Picker Title="Категория ▼"
-                            Style="{DynamicResource PickerJournal}"
-                            ItemsSource="{Binding CurrentCategories}"
-                            SelectedItem="{Binding SelectedCategory}"/>
-                </Border>
+                <!-- Фильтры: Тип события + Категория -->
+                <Grid ColumnDefinitions="*, *"
+                      ColumnSpacing="10"
+                      IsVisible="{Binding IsEventTypeFilterVisible}">
 
-            </Grid>
+                    <Border Grid.Column="0"
+                            Grid.ColumnSpan="1"
+                            Style="{DynamicResource BorderJournalFilter}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding IsCategoryFilterVisible}"
+                                         Value="False">
+                                <Setter Property="Grid.ColumnSpan" Value="2" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border"
+                                         Binding="{Binding IsCategoryFilterVisible}"
+                                         Value="True">
+                                <Setter Property="Grid.ColumnSpan" Value="1" />
+                            </DataTrigger>
+                        </Border.Triggers>
 
-        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Picker Grid.Column="0"
+                                    Title="Тип события"
+                                    Style="{DynamicResource PickerStandart}"
+                                    ItemsSource="{Binding EventTypes}"
+                                    SelectedItem="{Binding SelectedEventType}" />
+                            <Label Grid.Column="1"
+                                   Text="▾"
+                                   Style="{DynamicResource LabelArrowDown}"
+                                   Margin="0"
+                                   InputTransparent="True" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            IsVisible="{Binding IsCategoryFilterVisible}"
+                            Style="{DynamicResource BorderJournalFilter}">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Picker Grid.Column="0"
+                                    Title="Категория"
+                                    Style="{DynamicResource PickerStandart}"
+                                    ItemsSource="{Binding CurrentCategories}"
+                                    SelectedItem="{Binding SelectedCategory}" />
+                            <Label Grid.Column="1"
+                                   Text="▾"
+                                   Style="{DynamicResource LabelArrowDown}"
+                                   Margin="0"
+                                   InputTransparent="True" />
+                        </Grid>
+                    </Border>
+
+                </Grid>
+
+            </VerticalStackLayout>
+        </Border>
 
         <!-- ==================================================== -->
         <!-- БЛОК 2: ЛЕНТА СОБЫТИЙ ЖУРНАЛА                        -->
         <!-- ==================================================== -->
-        <CollectionView ItemsSource="{Binding JournalEvents}"
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding JournalEvents}"
                         SelectionMode="None"
                         BackgroundColor="Transparent"
-                        Margin="0,8,0,0"
-                        ItemsUpdatingScrollMode="KeepScrollOffset"
-                        Grid.Row="1">
+                        Margin="0,4,0,0"
+                        ItemsUpdatingScrollMode="KeepScrollOffset">
 
             <CollectionView.EmptyView>
-                <Label Text="🤷‍♂️ Кажется тут пусто."
-                       Style="{DynamicResource LabelCustomMain}"
-                       FontSize="20"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center"/>
+                <VerticalStackLayout Spacing="8"
+                                     HorizontalOptions="Center"
+                                     VerticalOptions="Center"
+                                     Padding="24">
+                    <Label Text="🤷‍♂️"
+                           FontSize="32"
+                           HorizontalOptions="Center" />
+                    <Label Text="Пока событий нет"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="17"
+                           HorizontalOptions="Center" />
+                    <Label Text="Выберите другое авто или добавьте первую запись"
+                           Style="{DynamicResource LabelInfoMini}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:TimelineEvent">
-                    <Grid Padding="10,5">
+                    <Grid Padding="16,5">
 
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:JournalEventViewModel}}, Path=EventTappedCommand}"
-                                                  CommandParameter="{Binding .}"/>
+                                                  CommandParameter="{Binding .}" />
                         </Grid.GestureRecognizers>
 
                         <Border Style="{DynamicResource BorderForCollectionView}">
-                            <Grid ColumnDefinitions="Auto, *, Auto" Style="{DynamicResource GridForCardList}">
+                            <Grid ColumnDefinitions="Auto, *, Auto"
+                                  ColumnSpacing="12"
+                                  Padding="14,12">
 
                                 <!-- Иконка события -->
-                                <Image Source="{Binding IconSource}"
-                                       Style="{DynamicResource ImageForList}"
-                                       Grid.Column="0"
-                                       HeightRequest="40"
-                                       WidthRequest="40"
-                                       VerticalOptions="Center"/>
+                                <Border Grid.Column="0"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="1"
+                                        VerticalOptions="Center"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                                        Stroke="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}">
+                                    <Image Source="{Binding IconSource}"
+                                           Style="{DynamicResource ImageForList}"
+                                           WidthRequest="26"
+                                           HeightRequest="26"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
 
                                 <!-- Центральная часть -->
-                                <VerticalStackLayout Grid.Column="1" Padding="12,6,6,6" Spacing="3" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Column="1"
+                                                     Spacing="3"
+                                                     VerticalOptions="Center">
 
                                     <Label Text="{Binding Title}"
                                            Style="{DynamicResource LabelCustomMain}"
-                                           LineBreakMode="TailTruncation"/>
+                                           FontSize="15"
+                                           LineBreakMode="TailTruncation" />
 
                                     <Label Text="{Binding Subtitle}"
                                            IsVisible="{Binding HasSubtitle}"
-                                           Style="{DynamicResource LabelSecondaryCustom}"
-                                           FontSize="13"/>
+                                           Style="{DynamicResource LabelInfoMini}"
+                                           LineBreakMode="TailTruncation" />
 
                                     <Label Text="{Binding Mileage}"
                                            IsVisible="{Binding HasMileage}"
-                                           Style="{DynamicResource LabelSecondaryCustom}"
-                                           FontSize="13"/>
+                                           Style="{DynamicResource LabelInfoMini}" />
 
                                     <Label Text="{Binding ExpirationText}"
                                            IsVisible="{Binding HasExpirationDate}"
                                            FontSize="12"
-                                           TextColor="#D48806">
+                                           FontFamily="{StaticResource MontserratMedium}"
+                                           TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}">
                                         <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsExpired}" Value="True">
-                                                <Setter Property="TextColor" Value="#E53935"/>
-                                                <Setter Property="FontAttributes" Value="Bold"/>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding IsExpired}"
+                                                         Value="True">
+                                                <Setter Property="TextColor"
+                                                        Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
 
                                     <Label Text="{Binding Date, StringFormat='{}{0:dd.MM.yyyy}'}"
-                                           TextColor="Gray"
-                                           FontSize="11"/>
+                                           Style="{DynamicResource LabelInfoMini}"
+                                           FontSize="11" />
 
                                 </VerticalStackLayout>
 
-                                <!-- Правая часть -->
-                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="10">
+                                <!-- Правая часть: сумма и меню действий -->
+                                <VerticalStackLayout Grid.Column="2"
+                                                     VerticalOptions="Center"
+                                                     HorizontalOptions="End"
+                                                     Spacing="8">
 
-                                    <Label Text="{Binding FormattedCost}" Style="{StaticResource LabelCostNegative}"/>
+                                    <Label Text="{Binding FormattedCost}"
+                                           Style="{StaticResource LabelCostNegative}"
+                                           HorizontalTextAlignment="End" />
 
                                     <ImageButton Style="{DynamicResource ImageKebab}"
                                                  Source="dots_image.png"
                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type vm:JournalEventViewModel}}, Path=ShowEventOptionsCommand}"
                                                  CommandParameter="{Binding .}"
-                                                 HorizontalOptions="End"/>
+                                                 HorizontalOptions="End" />
                                 </VerticalStackLayout>
 
                             </Grid>
@@ -162,9 +263,9 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
-            <!-- Прозрачный отступ снизу вместо BoxView (не рисует чёрную полосу на Android) -->
+            <!-- Прозрачный отступ снизу под парящий TabBar и кнопку добавления -->
             <CollectionView.Footer>
-                <Grid HeightRequest="90" BackgroundColor="Transparent" />
+                <Grid HeightRequest="105" BackgroundColor="Transparent" />
             </CollectionView.Footer>
 
         </CollectionView>
@@ -178,8 +279,8 @@
               InputTransparent="True"
               CascadeInputTransparent="False">
             <Button Command="{Binding ShowMenuAddCommand}"
-                    Style="{DynamicResource ButtonCreate}"
-                    IsEnabled="{Binding IsEnableButtonCreate}"/>
+                    Style="{StaticResource ButtonCreate}"
+                    IsEnabled="{Binding IsEnableButtonCreate}" />
         </Grid>
 
     </Grid>

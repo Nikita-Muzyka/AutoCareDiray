@@ -29,9 +29,9 @@ namespace AutoCareDiray.Shared.Extensions.RepairEx
         {
             return category switch
             {
-                RepairCategory.RegularMaintenance => "to_category_icon.png",
-                RepairCategory.Engine => "engine_caregory_icon.png",
-                RepairCategory.Transmission => "gearbox_category_icon.png",
+                RepairCategory.RegularMaintenance => "to_category.png",
+                RepairCategory.Engine => "engine_caregory.png",
+                RepairCategory.Transmission => "gearbox_category.png",
                 RepairCategory.Body => "body_category.png",
                 RepairCategory.Salon => "salon_category.png",
                 RepairCategory.Suspension => "suspension_category.png",

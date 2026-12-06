@@ -45,6 +45,7 @@ namespace AutoCareDiray
                      handlers.AddHandler<Entry, Microsoft.Maui.Handlers.EntryHandler>();
                      handlers.AddHandler<Editor, Microsoft.Maui.Handlers.EditorHandler>();
                      handlers.AddHandler<Picker, Microsoft.Maui.Handlers.PickerHandler>();
+                     handlers.AddHandler<SearchBar, Microsoft.Maui.Handlers.SearchBarHandler>();
                      //handlers.AddHandler<DatePicker, Microsoft.Maui.Handlers.DatePickerHandler>();
 #endif
                  })
