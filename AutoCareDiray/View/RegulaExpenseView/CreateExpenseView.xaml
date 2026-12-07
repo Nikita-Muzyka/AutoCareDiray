@@ -2,91 +2,197 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.View.ExpenseView.CreateExpenseView"
+             xmlns:behaviors="clr-namespace:AutoCareDiray.Controls.Behaviors"
              Style="{StaticResource CustomPage}">
 
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center">
-            <Label Text="Регулярные расходы" Style="{DynamicResource LabelCustomPage}" />
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Расход" Style="{DynamicResource LabelCustomPage}" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="15" Padding="15,20,15,40">
-            <Label Text="Добавление записи" FontSize="22" Margin="0,0,0,5" Style="{DynamicResource LabelCustomMain}" HorizontalOptions="Center"/>
+        <VerticalStackLayout Spacing="14" Padding="16,12,16,40">
 
-            <!-- ОСНОВНЫЕ ДАННЫЕ -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                <VerticalStackLayout Spacing="10">
+            <!-- ==================================================== -->
+            <!-- КАРТОЧКА 1: КАТЕГОРИЯ, НАЗВАНИЕ И СТОИМОСТЬ          -->
+            <!-- ==================================================== -->
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="14">
 
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Категория" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <Grid ColumnDefinitions="*, Auto">
-                            <Picker Grid.Column="0" Title="Выберите..." ItemsSource="{Binding Categories}" 
-                                    SelectedItem="{Binding SelectedCategory}" Style="{DynamicResource PickerStandart}"/>
-                            <Label Grid.Column="1" Text="▼" Style="{DynamicResource LabelArrowDown}"/>
+                    <Label Text="Основные параметры"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="15" />
+
+                    <!-- Категория: чипы с жидким растяжением -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Категория" Style="{DynamicResource LabelInfoForEntry}" />
+
+                        <ScrollView x:Name="CategoryChipsScroll"
+                                    Orientation="Horizontal"
+                                    HorizontalScrollBarVisibility="Never">
+                            <Grid Padding="0,2">
+                                <!-- Слой 1: жидкая янтарная капсула -->
+                                <Border x:Name="CategorySelectionIndicator"
+                                        Style="{StaticResource BorderVehicleIndicator}"
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Fill"
+                                        Opacity="0"
+                                        InputTransparent="True" />
+
+                                <!-- Слой 2: чипы категорий -->
+                                <HorizontalStackLayout Spacing="8"
+                                                       BindableLayout.ItemsSource="{Binding Categories}">
+                                    <HorizontalStackLayout.Behaviors>
+                                        <behaviors:JumpingChipSelectionBehavior
+                                            SelectedItem="{Binding SelectedCategory}"
+                                            Indicator="{x:Reference CategorySelectionIndicator}"
+                                            ScrollContainer="{x:Reference CategoryChipsScroll}" />
+                                    </HorizontalStackLayout.Behaviors>
+
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource BorderVehicleChip}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCategoryCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+
+                                                <Label Text="{Binding .}"
+                                                       Style="{StaticResource LabelVehicleChip}"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </ScrollView>
+                    </VerticalStackLayout>
+
+                    <!-- Название расхода -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Название" Style="{DynamicResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}">
+                            <Entry Text="{Binding TitleFilled}"
+                                   Placeholder="Например: ОСАГО, Камера на МКАД"
+                                   BackgroundColor="Transparent"
+                                   Style="{DynamicResource EntryImput}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Стоимость + Валюта -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Стоимость" Style="{DynamicResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}" Padding="12,0,4,0">
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="6">
+                                <Entry Grid.Column="0"
+                                       Text="{Binding CostFilled}"
+                                       Keyboard="Numeric"
+                                       Placeholder="0"
+                                       BackgroundColor="Transparent"
+                                       Style="{DynamicResource EntryImput}" />
+                                <Picker Grid.Column="1"
+                                        ItemsSource="{Binding CurrencyPicker}"
+                                        SelectedItem="{Binding SelectedCurrencySign}"
+                                        BackgroundColor="Transparent"
+                                        Style="{DynamicResource PickerStandart}"
+                                        WidthRequest="50"
+                                        HorizontalTextAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ==================================================== -->
+            <!-- КАРТОЧКА 2: ДАТЫ И СРОК ДЕЙСТВИЯ                     -->
+            <!-- ==================================================== -->
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Даты и срок действия"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="15" />
+
+                    <!-- Дата оплаты / штрафа -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Дата оплаты / штрафа" Style="{DynamicResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}">
+                            <DatePicker Format="dd.MM.yyyy"
+                                        Date="{Binding DateExpenseSelected}"
+                                        BackgroundColor="Transparent"
+                                        VerticalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Переключатель срока действия -->
+                    <Border StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1"
+                            Padding="12,8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                            Stroke="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Указать срок действия"
+                                       Style="{DynamicResource LabelCustomMain}"
+                                       FontSize="14" />
+                                <Label Text="Удобно для ОСАГО, КАСКО и парковки"
+                                       Style="{DynamicResource LabelInfoMini}"
+                                       FontSize="11" />
+                            </VerticalStackLayout>
+
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding HasExpirationDate}"
+                                    OnColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}"
+                                    VerticalOptions="Center" />
                         </Grid>
-                    </VerticalStackLayout>
+                    </Border>
 
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Название (например: ОСАГО, Камера на МКАД)" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <Entry Text="{Binding TitleFilled}" Placeholder="Введите название" Style="{DynamicResource EntryImput}"/>
-                    </VerticalStackLayout>
-
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Стоимость" Style="{DynamicResource LabelInfoForEntry}"/>
-                        <HorizontalStackLayout Spacing="5">
-                            <Entry Text="{Binding CostFilled}" Keyboard="Numeric" Placeholder="0" 
-                                   Style="{DynamicResource EntryImput}" WidthRequest="150"/>
-                            <Picker ItemsSource="{Binding CurrencyPicker}" 
-                                    SelectedItem="{Binding SelectedCurrencySign}" 
-                                    Style="{DynamicResource PickerStandart}" 
-                                    WidthRequest="50" HorizontalTextAlignment="Center"/>
-                        </HorizontalStackLayout>
+                    <!-- Действует до (показывается, если тумблер включён) -->
+                    <VerticalStackLayout Spacing="6" IsVisible="{Binding HasExpirationDate}">
+                        <Label Text="Действует до" Style="{DynamicResource LabelInfoForEntry}" />
+                        <Border Style="{StaticResource BorderInputField}"
+                                Stroke="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}">
+                            <DatePicker Format="dd.MM.yyyy"
+                                        Date="{Binding DateExpirationSelected}"
+                                        BackgroundColor="Transparent"
+                                        VerticalOptions="Center" />
+                        </Border>
                     </VerticalStackLayout>
 
                 </VerticalStackLayout>
             </Border>
 
-            <!-- ДАТЫ -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                <VerticalStackLayout Spacing="0">
+            <!-- ==================================================== -->
+            <!-- КАРТОЧКА 3: ЗАМЕТКИ                                  -->
+            <!-- ==================================================== -->
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Заметки"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="15" />
 
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="📅" FontSize="18" VerticalOptions="Center"/>
-                        <Label Grid.Column="1" Text="Дата оплаты/штрафа" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                        <DatePicker Grid.Column="2" Format="d" Date="{Binding DateExpenseSelected}" VerticalOptions="Center" />
-                    </Grid>
-
-                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
-
-                    <Grid ColumnDefinitions="*, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="Указать срок действия (для страховки)" 
-                               Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                        <Switch Grid.Column="1" IsToggled="{Binding HasExpirationDate}"/>
-                    </Grid>
-
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12" IsVisible="{Binding HasExpirationDate}">
-                        <Label Grid.Column="0" Text="⏳" FontSize="18" VerticalOptions="Center"/>
-                        <Label Grid.Column="1" Text="Действует до:" Style="{DynamicResource LabelInfoForEntry}" VerticalOptions="Center"/>
-                        <DatePicker Grid.Column="2" Format="d" Date="{Binding DateExpirationSelected}" VerticalOptions="Center" />
-                    </Grid>
-
+                    <Border Style="{StaticResource BorderEditorField}">
+                        <Editor Text="{Binding DescriptionFilled}"
+                                Placeholder="Номер постановления, полиса или комментарий..."
+                                HeightRequest="84"
+                                BackgroundColor="Transparent"
+                                Style="{DynamicResource EditorStandart}" />
+                    </Border>
                 </VerticalStackLayout>
             </Border>
 
-            <!-- ЗАМЕТКИ -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Заметки (Номер постановления/полиса)" Style="{DynamicResource LabelInfoForEntry}"/>
-                    <Editor Text="{Binding DescriptionFilled}" Placeholder="Комментарий..." HeightRequest="80" Style="{DynamicResource EditorStandart}"/>
-                </VerticalStackLayout>
-            </Border>
+            <!-- Ошибки и Сохранение -->
+            <Label Text="{Binding StatusMessage}"
+                   Style="{DynamicResource LabelError}"
+                   HorizontalOptions="Center" />
 
-            <Label Text="{Binding StatusMessage}" Style="{DynamicResource LabelError}" HorizontalOptions="Center"/>
-
-            <VerticalStackLayout Padding="0,10,0,20">
-                <Button Text="{Binding ButtonName}" Style="{StaticResource ButtonCustomStandart}" Command="{Binding SaveExpenseCommand}"/>
-            </VerticalStackLayout>
+            <Button Text="{Binding ButtonName}"
+                    Style="{StaticResource ButtonCustomStandart}"
+                    Command="{Binding SaveExpenseCommand}"
+                    Margin="0,4,0,20" />
 
         </VerticalStackLayout>
     </ScrollView>

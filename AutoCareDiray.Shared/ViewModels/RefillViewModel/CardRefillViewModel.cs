@@ -123,11 +123,21 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
         [RelayCommand]
         public async Task EditRefill()
         {
+            if (_refillId <= 0) return;
+
             var navigationParameter = new Dictionary<string, object>
-            {
-                { "RefillId", _refillId }
-            };
+    {
+        { "RefillId", _refillId }
+    };
             await _navigationService.GoNavigation("CreateRefillView", navigationParameter);
+        }
+
+        [RelayCommand]
+        public async Task RefreshAsync()
+        {
+            if (!_isInitialized || _refillId <= 0) return;
+
+            await LoadRefillDataAsync();
         }
 
         [RelayCommand]

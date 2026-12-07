@@ -5,9 +5,28 @@
              Style="{DynamicResource CustomPage}">
 
     <Shell.TitleView>
-        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
-            <Label Text="Карточка заправки" Style="{DynamicResource LabelCustomPage}" />
-        </HorizontalStackLayout>
+        <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center" Padding="4,0,8,0">
+            <Label Grid.Column="0"
+               Text="Карточка заправки"
+               Style="{DynamicResource LabelCustomPage}"
+               VerticalOptions="Center" />
+
+            <Border Grid.Column="1"
+                StrokeShape="RoundRectangle 10"
+                StrokeThickness="1"
+                Padding="10,5"
+                VerticalOptions="Center"
+                BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}"
+                Stroke="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EditRefillCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="✎ Изменить"
+                   FontFamily="{StaticResource MontserratBold}"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+            </Border>
+        </Grid>
     </Shell.TitleView>
 
     <ScrollView>

@@ -146,6 +146,14 @@ namespace AutoCareDiray.Shared.ViewModels.ExpenseViewModel
                 StatusMessage = result.ErrorMessage;
             }
         }
+        [RelayCommand]
+        private void SelectCategory(string? category)
+        {
+            if (string.IsNullOrEmpty(category) || SelectedCategory == category)
+                return;
+
+            SelectedCategory = category;
+        }
 
         partial void OnSelectedCategoryChanged(string value)
         {
