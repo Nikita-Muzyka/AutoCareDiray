@@ -212,6 +212,14 @@ namespace AutoCareDiray.Shared.ViewModels.RefillViewModel
             await _dialogService.ShowToastAsync(message);
             await _navigationService.GoToBack();
         }
+        [RelayCommand]
+        private void SelectFuelType(string? fuelType)
+        {
+            if (string.IsNullOrEmpty(fuelType) || SelectedFuelType == fuelType)
+                return;
+
+            SelectedFuelType = fuelType;
+        }
 
         private Refill CreateRefillEntity()
         {

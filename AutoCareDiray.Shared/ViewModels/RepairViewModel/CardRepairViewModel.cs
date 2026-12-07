@@ -34,6 +34,12 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
         [ObservableProperty] private RepairType repairType;
         [ObservableProperty] private string statusMessage;
 
+        [ObservableProperty] private decimal totalSparePartsCost;
+        [ObservableProperty] private bool hasDescription;
+        [ObservableProperty] private bool hasCommentMechanic;
+        [ObservableProperty] private bool hasNotes;
+        [ObservableProperty] private bool hasBothNotes;
+
         #endregion
 
         #region Observable-свойства (флаги UI)
@@ -90,6 +96,11 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
             PopulateSpareParts();
             PopulatePhotos();
 
+            HasDescription = !string.IsNullOrWhiteSpace(Repair.Description);
+            HasCommentMechanic = IsServiceJob && !string.IsNullOrWhiteSpace(Repair.CommentMechanic);
+            HasNotes = HasDescription || HasCommentMechanic;
+            HasBothNotes = HasDescription && HasCommentMechanic;
+
             _isInitialized = true;
         }
 
@@ -101,10 +112,12 @@ namespace AutoCareDiray.Shared.ViewModels.RepairViewModel
                 foreach (var part in Repair.SpareParts)
                     SpareParts.Add(part);
 
+                TotalSparePartsCost = SpareParts.Sum(p => (decimal)p.CostPart);
                 HasSpareParts = true;
             }
             else
             {
+                TotalSparePartsCost = 0;
                 HasSpareParts = false;
             }
         }

@@ -2,117 +2,182 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="AutoCareDiray.View.RefillView.CardRefillView"
-             Title="Информация о заправке"
              Style="{DynamicResource CustomPage}">
 
+    <Shell.TitleView>
+        <HorizontalStackLayout VerticalOptions="Center" Padding="4,0">
+            <Label Text="Карточка заправки" Style="{DynamicResource LabelCustomPage}" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+
     <ScrollView>
-        <VerticalStackLayout Spacing="15" Padding="15,20,15,40">
+        <VerticalStackLayout Spacing="14" Padding="16,12,16,40">
 
             <!-- ========================================== -->
-            <!-- 1. HERO БЛОК: ЗАГОЛОВОК И ИТОГОВАЯ СТОИМОСТЬ -->
+            <!-- 1. HERO КАРТОЧКА: ТОПЛИВО, АЗС И СУММА     -->
             <!-- ========================================== -->
-            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto" RowSpacing="8" Margin="0,0,0,10">
+            <Border Style="{DynamicResource BorderForEntryCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
 
-                <!-- Бейдж типа топлива (золотой) -->
-                <Border Grid.Row="0" Grid.Column="0" Stroke="{DynamicResource PrimaryGold}" StrokeShape="RoundRectangle 8" 
-                        StrokeThickness="1" BackgroundColor="Transparent" HorizontalOptions="Start" Padding="8,4">
-                    <Label Text="{Binding RefillCard.FuelType, TargetNullValue='Топливо'}" TextColor="{DynamicResource PrimaryGold}" 
-                           FontSize="12" FontFamily="{StaticResource MontserratBold}"/>
-                </Border>
+                    <!-- Бейдж топлива + Дата -->
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                        <Border Grid.Column="0"
+                                StrokeShape="RoundRectangle 8"
+                                StrokeThickness="1"
+                                Padding="10,4"
+                                HorizontalOptions="Start"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}"
+                                Stroke="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}">
+                            <Label Text="{Binding RefillCard.FuelType, TargetNullValue='Топливо'}"
+                                   FontFamily="{StaticResource MontserratBold}"
+                                   FontSize="11"
+                                   TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
+                        </Border>
 
-                <!-- Название АЗС -->
-                <Label Grid.Row="1" Grid.Column="0" Text="{Binding RefillCard.GasStationName, TargetNullValue='АЗС не указана'}" 
-                       FontSize="22" Style="{DynamicResource LabelCustomMain}" VerticalOptions="Center"/>
-
-                <!-- Итоговая стоимость (зеленая) -->
-                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center" HorizontalOptions="End">
-                    <Label Text="Итого" Style="{DynamicResource LabelSecondaryCustom}" HorizontalOptions="End" FontSize="12"/>
-                    <Label Text="{Binding RefillCard.Cost, StringFormat='{}{0} ₽'}" 
-                           FontSize="22" FontFamily="{StaticResource MontserratBold}" TextColor="{DynamicResource PrimaryGreen}" HorizontalOptions="End"/>
-                </VerticalStackLayout>
-            </Grid>
-
-            <!-- ========================================== -->
-            <!-- 2. ОСНОВНАЯ ИНФОРМАЦИЯ (СТИЛЬ НАСТРОЕК iOS)-->
-            <!-- ========================================== -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15,5">
-                <VerticalStackLayout Spacing="0">
-
-                    <!-- Дата -->
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="📅" FontSize="16" VerticalOptions="Center"/>
-                        <Label Grid.Column="1" Text="Дата заправки" Style="{DynamicResource LabelSecondaryCustom}" VerticalOptions="Center"/>
-                        <Label Grid.Column="2" Text="{Binding RefillCard.DateRefill, StringFormat='{}{0:dd.MM.yyyy}'}" Style="{DynamicResource LabelCustomMain}" FontSize="14" VerticalOptions="Center"/>
+                        <Label Grid.Column="1"
+                               Text="{Binding RefillCard.DateRefill, StringFormat='{}{0:dd.MM.yyyy}'}"
+                               Style="{DynamicResource LabelInfoMini}"
+                               VerticalOptions="Center" />
                     </Grid>
-                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
 
-                    <!-- Пробег с динамической единицей измерения -->
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="🚗" FontSize="16" VerticalOptions="Center"/>
-                        <HorizontalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
-                            <Label Text="Пробег авто" Style="{DynamicResource LabelSecondaryCustom}"/>
-                            <Label Text="{Binding MileageUnit, StringFormat='(в {0})'}" Style="{DynamicResource LabelInfoMini}" VerticalOptions="Center"/>
-                        </HorizontalStackLayout>
-                        <Label Grid.Column="2" Text="{Binding RefillCard.Mileage}" Style="{DynamicResource LabelCustomMain}" FontSize="14" VerticalOptions="Center"/>
-                    </Grid>
-                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
+                    <!-- Название АЗС -->
+                    <Label Text="{Binding RefillCard.GasStationName, TargetNullValue='АЗС не указана'}"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="20"
+                           LineBreakMode="WordWrap" />
 
-                    <!-- Залито литров -->
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="💧" FontSize="16" VerticalOptions="Center"/>
-                        <Label Grid.Column="1" Text="Залито топлива" Style="{DynamicResource LabelSecondaryCustom}" VerticalOptions="Center"/>
-                        <HorizontalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
-                            <Label Text="{Binding RefillCard.VolumeLiters}" Style="{DynamicResource LabelCustomMain}" FontSize="14" VerticalOptions="Center"/>
-                            <Label Text="л" Style="{DynamicResource LabelSecondaryCustom}" FontSize="14" VerticalOptions="Center"/>
-                        </HorizontalStackLayout>
-                    </Grid>
-                    <BoxView Style="{DynamicResource BoxViewCustom}" Margin="35,0,0,0"/>
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}" />
 
-                    <!-- Полный бак (С красивым зеленым Да) -->
-                    <Grid ColumnDefinitions="30, *, Auto" Padding="0,12">
-                        <Label Grid.Column="0" Text="⛽" FontSize="16" VerticalOptions="Center"/>
-                        <Label Grid.Column="1" Text="Полный бак?" Style="{DynamicResource LabelSecondaryCustom}" VerticalOptions="Center"/>
-                        <Label Grid.Column="2" Style="{DynamicResource LabelCustomMain}" FontSize="14" VerticalOptions="Center">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding RefillCard.IsFullTank}" Value="True">
-                                    <Setter Property="Text" Value="Да" />
-                                    <!-- Если бак полный, подсвечиваем акцентным цветом -->
-                                    <Setter Property="TextColor" Value="{DynamicResource PrimaryGreen}" />
-                                </DataTrigger>
-                                <DataTrigger TargetType="Label" Binding="{Binding RefillCard.IsFullTank}" Value="False">
-                                    <Setter Property="Text" Value="Нет" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
+                    <!-- Статус бака + Итоговая стоимость -->
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Итоговая стоимость" Style="{DynamicResource LabelInfoMini}" />
+
+                            <!-- Индикатор "Полный бак" -->
+                            <Border HorizontalOptions="Start"
+                                    StrokeShape="RoundRectangle 8"
+                                    StrokeThickness="1"
+                                    Padding="8,3"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource InputBgLight}, Dark={StaticResource InputBgDark}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource InputBorderLight}, Dark={StaticResource InputBorderDark}}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding RefillCard.IsFullTank}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="#2022C55E" />
+                                        <Setter Property="Stroke" Value="#22C55E" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+
+                                <Label FontFamily="{StaticResource MontserratBold}"
+                                       FontSize="11"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding RefillCard.IsFullTank}" Value="True">
+                                            <Setter Property="Text" Value="● Полный бак" />
+                                            <Setter Property="TextColor" Value="#22C55E" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding RefillCard.IsFullTank}" Value="False">
+                                            <Setter Property="Text" Value="Частичная заправка" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Label Grid.Column="1"
+                               Text="{Binding RefillCard.Cost, StringFormat='{}{0:N0} ₽'}"
+                               FontFamily="{StaticResource MontserratBold}"
+                               FontSize="22"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource AccentPrimaryLight}, Dark={StaticResource AccentPrimaryDark}}" />
                     </Grid>
 
                 </VerticalStackLayout>
             </Border>
 
             <!-- ========================================== -->
+            <!-- 2. BENTO-ПЛИТКИ: ОБЪЁМ И ПРОБЕГ            -->
+            <!-- ========================================== -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+
+                <!-- Плитка 1: Залито литров -->
+                <Border Grid.Column="0" Style="{DynamicResource BorderForEntryCard}" Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Залито топлива"
+                               Style="{DynamicResource LabelInfoMini}"
+                               FontSize="11" />
+                        <HorizontalStackLayout Spacing="4" VerticalOptions="End">
+                            <Label Text="{Binding RefillCard.VolumeLiters}"
+                                   FontFamily="{StaticResource MontserratBold}"
+                                   FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                            <Label Text="л"
+                                   Style="{DynamicResource LabelInfoMini}"
+                                   FontSize="13"
+                                   VerticalOptions="End"
+                                   Margin="0,0,0,2" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Плитка 2: Пробег авто -->
+                <Border Grid.Column="1" Style="{DynamicResource BorderForEntryCard}" Padding="14">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Пробег авто"
+                               Style="{DynamicResource LabelInfoMini}"
+                               FontSize="11" />
+                        <HorizontalStackLayout Spacing="4" VerticalOptions="End">
+                            <Label Text="{Binding RefillCard.Mileage, StringFormat='{}{0:N0}'}"
+                                   FontFamily="{StaticResource MontserratBold}"
+                                   FontSize="20"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                            <Label Text="{Binding MileageUnit}"
+                                   Style="{DynamicResource LabelInfoMini}"
+                                   FontSize="13"
+                                   VerticalOptions="End"
+                                   Margin="0,0,0,2" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </Grid>
+
+            <!-- ========================================== -->
             <!-- 3. ЗАМЕТКИ (Скрывается, если пусто)        -->
             <!-- ========================================== -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15" IsVisible="{Binding HasDescription}">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="📝 Заметки" Style="{DynamicResource LabelInfoForEntry}"/>
-                    <Label Text="{Binding RefillCard.Description}" Style="{DynamicResource LabelCustomMain}" FontSize="14"/>
+            <Border Style="{DynamicResource BorderForEntryCard}"
+                    Padding="16"
+                    IsVisible="{Binding HasDescription}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Заметки" Style="{DynamicResource LabelInfoForEntry}" />
+                    <Label Text="{Binding RefillCard.Description}"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="14"
+                           LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
 
             <!-- ========================================== -->
             <!-- 4. ФОТОГРАФИИ ЧЕКОВ (Скрывается, если нет) -->
             <!-- ========================================== -->
-            <Border Style="{DynamicResource BorderForEntryCard}" Padding="15" IsVisible="{Binding HasPhotos}">
+            <Border Style="{DynamicResource BorderForEntryCard}"
+                    Padding="16"
+                    IsVisible="{Binding HasPhotos}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="📸 Фотографии чеков" Style="{DynamicResource LabelCustomMain}" FontSize="15"/>
+                    <Label Text="Чеки с АЗС"
+                           Style="{DynamicResource LabelCustomMain}"
+                           FontSize="15" />
 
-                    <!-- Ограничиваем высоту, чтобы ScrollView не крашил Android -->
-                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="100">
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                         <HorizontalStackLayout BindableLayout.ItemsSource="{Binding AttachedPhotos}" Spacing="10">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border WidthRequest="100" HeightRequest="100" Padding="0" Style="{DynamicResource BorderForCardImage}">
-                                        <Image Source="{Binding .}" Aspect="AspectFill"/>
+                                    <Border Style="{DynamicResource BorderForCardImage}"
+                                            StrokeShape="RoundRectangle 12"
+                                            WidthRequest="100"
+                                            HeightRequest="100"
+                                            Padding="0">
+                                        <Image Source="{Binding .}" Aspect="AspectFill" />
                                     </Border>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
@@ -121,7 +186,9 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="{Binding StatusMessage}" Style="{DynamicResource LabelError}" HorizontalOptions="Center"/>
+            <Label Text="{Binding StatusMessage}"
+                   Style="{DynamicResource LabelError}"
+                   HorizontalOptions="Center" />
 
         </VerticalStackLayout>
     </ScrollView>
